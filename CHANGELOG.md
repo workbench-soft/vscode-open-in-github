@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Faster checks** the unit test compilation checks source types once before the production bundle, removing two repeated compiler runs from CI while standalone packaging keeps its type check.
+
 - **No release for docs** the publish job runs the shared `affected` step of `workbench-soft/ci` with `since: release`, so a push that changed only Markdown or `docs/` since the last tag publishes no release and no Marketplace version. Proof with `affected.ts --since release`: code commit `e0f286c` gives `run=true`, docs commit `2530d30` gives `run=false`.
 - **Marketplace** each release also lands on the VS Code Marketplace as `workbench-soft.open-in-remote-repo`.
 

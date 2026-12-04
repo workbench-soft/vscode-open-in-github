@@ -19,8 +19,10 @@ description = "Run the unit tests outside VS Code"
 run = "npm run test:unit"
 
 [tasks.check]
-description = "Run lint, typecheck and the unit tests"
-depends = ["lint", "typecheck", "test"]
+description = "Lint, typecheck and test, then bundle the production extension"
+# test:unit compiles the whole tsconfig before running Mocha, so it also checks types.
+depends = ["lint", "test"]
+run = "node ./build.js --production"
 
 [tasks.build]
 description = "Package the extension into dist/ as a .vsix"
