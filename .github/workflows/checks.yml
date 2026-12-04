@@ -30,4 +30,3 @@ jobs:
           cache: true
       - run: mise x -- npm ci
       - run: mise run check
-      - run: mise x -- npm run package

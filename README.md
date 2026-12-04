@@ -67,7 +67,7 @@ Put these in the workspace settings:
 | --------------------------------- | ------------------------------------- |
 | Install the packages              | `mise x -- npm ci`                    |
 | Lint before each push             | `git config core.hooksPath .githooks` |
-| Lint, typecheck and unit tests    | `mise run check`                      |
+| Lint, typecheck, tests and bundle | `mise run check`                      |
 | Bundle into `out/extension.js`    | `mise x -- npm run compile`           |
 | Tests inside a VS Code window     | `mise x -- npm test`                  |
 | Package into `dist/` as a `.vsix` | `mise run build`                      |
@@ -76,7 +76,7 @@ A clone made before 2026-11-14 may still hold `.git/hooks/pre-commit` from the o
 
 Press F5 in VS Code to start a window with the extension loaded. `docs/architecture.md` maps the code.
 
-Each push to main and each PR runs `mise run check` and the production build in `.github/workflows/checks.yml`, on `ubuntu-latest`.
+Each push to main and each PR runs `mise run check` in `.github/workflows/checks.yml`, on `ubuntu-latest`. The test compilation checks all source types once, then the production bundle runs after lint and tests pass. `npm run package` still checks types when packaging on its own.
 
 ## Release
 
