@@ -8,6 +8,7 @@ export async function run(): Promise<void> {
   for (const file of testFiles(path.resolve(__dirname, ".."))) {
     mocha.addFile(file);
   }
+  mocha.addFile(path.resolve(__dirname, "delivery.host.js"));
   return new Promise((resolve, reject) => {
     mocha.run((failures) =>
       failures > 0 ? reject(new Error(`${failures} tests failed.`)) : resolve()

@@ -55,7 +55,7 @@ sequenceDiagram
 2. **Repo** `findRepoRoot` runs in the file's folder. A symlink resolves to its target inside the repo.
 3. **Branch** `pickBranch` takes the first branch that holds the file on the remote: the setting, the remote HEAD, `main`, `master`. Otherwise the current branch, or the commit on a detached HEAD.
 4. **Link** `pickHost` reads `openInGitHub.repositoryType`, or the remote host on `auto`.
-5. **Hand off** `openInBrowser` or `copyToClipboard`. A failure shows git's message.
+5. **Hand off** `openInBrowser` or `copyToClipboard`. `delivery-recovery.ts` awaits the browser/clipboard result, then offers an explicit retry or the unchanged link for copying. Its typed ports run in unit tests without a VS Code window.
 
 ## Decisions
 
@@ -93,9 +93,10 @@ sequenceDiagram
   `src/git/` and `src/links/` are plain TypeScript.
 - **Why** the unit tests of `git/` and `links/` then run in Node through
   `mise run test`, without a VS Code window.
-- **Trade-off** the editor glue has no test: `extension.ts`,
-  `commands/link-command.ts` and `commands/deliver.ts`. The test window in
-  `src/test-host/` runs the same unit tests again, and CI skips it.
+- **Verification** pure recovery tests cover rejected browser and clipboard
+  calls. CI also loads the production bundle in a real VS Code window,
+  checks all eight commands, and copies an Explorer URL from a disposable
+  local Git fixture without making a network request to the remote host.
 - **Rejected**
   - **One module per command** each test would need VS Code running.
 - **Cost to undo** medium. The imports across the three folders.

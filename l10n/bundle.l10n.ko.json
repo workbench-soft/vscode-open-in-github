@@ -8,5 +8,9 @@
   "This file or folder isn't in a git repo.": "이 파일이나 폴더는 git 저장소에 없어요.",
   "VS Code can't find git. Install git, or add it to the PATH.": "VS Code가 git을 찾지 못했어요. git을 설치하거나 PATH에 추가하세요.",
   "git {0} took more than {1} seconds.": "git {0}이(가) {1}초를 넘겼어요.",
-  "{0} isn't an http or https link, so it stays closed. Check openInGitHub.remoteURLMapping.": "{0}은(는) http나 https 링크가 아니라서 열지 않아요. openInGitHub.remoteURLMapping을 확인하세요."
+  "{0} isn't an http or https link, so it stays closed. Check openInGitHub.remoteURLMapping.": "{0}은(는) http나 https 링크가 아니라서 열지 않아요. openInGitHub.remoteURLMapping을 확인하세요.",
+  "Try again": "다시 시도",
+  "Copy link": "링크 복사",
+  "Could not open the browser. Try again or copy the link.": "브라우저를 열 수 없습니다. 다시 시도하거나 링크를 복사하세요.",
+  "Copy this link manually, then press Escape.": "이 링크를 직접 복사한 다음 Escape 키를 누르세요."
 }
