@@ -23,6 +23,7 @@ permissions:
   contents: read
 
 env:
+  CONTROLLER_SHA: ${{ github.workflow_sha }}
   SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
   CHECKS_WORKFLOW: checks.yml
   RELEASE_WORKFLOW: release.yml
@@ -78,7 +79,7 @@ jobs:
           key: release-${{ github.run_id }}
           path: ${{ env.RELEASE_FILES }}
           enableCrossOsArchive: true
-      # The last step, so a Checks run that ends after it starts publish through workflow_run.
+      # The output marks a built payload; the publisher reads Checks again before any write.
       - name: Look up Checks of this commit once
         id: checks
         env:
@@ -88,10 +89,10 @@ jobs:
       checks: ${{ steps.checks.outputs.checks }}
 
   publish:
-    # Right after the build when Checks already passed, else once Checks pass on a push to main of this repo.
+    # Both completion orders reach a publisher; it reads current Checks before choosing a build.
     needs: build
     if: >-
-      !cancelled() && (needs.build.outputs.checks == 'success' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
+      !cancelled() && ((needs.build.result == 'success' && needs.build.outputs.checks != '') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
     # One publish at a time, so each sees the tag of the one before. A newer waiting one replaces an older waiting one.
     concurrency:
       group: release-publish
@@ -120,13 +121,26 @@ jobs:
       - name: Find the build of this commit
         if: steps.affected.outputs.run == 'true'
         id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          if [ "${{ github.event_name }}" != workflow_run ]; then
-            echo "run=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          controller=$(mktemp -d "$RUNNER_TEMP/release-controller.XXXXXX")
+          git -C "$GITHUB_WORKSPACE" archive "$CONTROLLER_SHA" \
+            .github/scripts/release-gate.sh .github/scripts/release-queries.sh | tar -x -C "$controller"
+          echo "controller=$controller/.github/scripts" >> "$GITHUB_OUTPUT"
+          sh "$controller/.github/scripts/release-gate.sh" publish
+      - name: Check whether this commit already shipped
+        id: completion
+        if: steps.gate.outputs.run
+        run: |
+          git fetch --quiet --force --tags origin
+          if [ -n "$(git tag --points-at "$SHA")" ]; then
+            echo "$SHA has a release already: $(git tag --points-at "$SHA" | tr '\n' ' ')"
           else
-            sh .github/scripts/release-gate.sh build
+            echo "needed=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.gate.outputs.run
+      - if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: release-${{ steps.gate.outputs.run }}
@@ -135,30 +149,55 @@ jobs:
           fail-on-cache-miss: true
       # The steps below read the tag the build picked, as steps.version.outputs.tag.
       - name: Read the tag the build picked
-        if: steps.gate.outputs.run
+        if: (steps.gate.outputs.run) && steps.completion.outputs.needed == 'true'
         id: version
         run: |
-          git fetch --quiet --force --tags origin
-          if [ -n "$(git tag --points-at "$SHA")" ]; then
-            echo "$SHA has a release already: $(git tag --points-at "$SHA" | tr '\n' ' ')"
-          else
-            echo "tag=$(cat release-tag)" >> "$GITHUB_OUTPUT"
-          fi
-
+          echo "tag=$(cat release-tag)" >> "$GITHUB_OUTPUT"
       # gh release create makes the tag with the release, so a cancel leaves no tag without a release.
       - name: Tag the commit and publish the release
         if: steps.version.outputs.tag
         env:
+          RELEASE_CHECKS_TOKEN: ${{ github.token }}
+          RELEASE_GATE: ${{ steps.gate.outputs.controller }}/release-gate.sh
           TAG: ${{ steps.version.outputs.tag }}
+        id: release_publish
         run: |
+          publication_started=${RELEASE_PUBLICATION_STARTED:-false}
+          release_write() {
+            if GH_TOKEN="$RELEASE_CHECKS_TOKEN" sh "$RELEASE_GATE" ready; then
+              publication_started=true
+              echo "started=true" >> "$GITHUB_OUTPUT"
+              "$@"
+            else
+              status=$?
+              [ "$status" -ne 3 ] || [ "$publication_started" = true ] || exit 0
+              exit "$status"
+            fi
+          }
           .github/scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" dist/*.vsix --target "$SHA" --notes-file "$RUNNER_TEMP/notes.md" --title "$TAG"
-
+          release_write gh release create "$TAG" dist/*.vsix --target "$SHA" --notes-file "$RUNNER_TEMP/notes.md" --title "$TAG"
       # The Marketplace policy "Release workflow" of the workbench-soft publisher trusts this file, so no token sits in the repo.
       # It runs after the GitHub release, so a Marketplace failure leaves the release in place.
       - name: Publish the same .vsix to the Marketplace
-        if: steps.version.outputs.tag
-        run: npm exec --yes --package=@vscode/vsce@4.1.1 -- vsce publish --oidc --packagePath dist/*.vsix
+        if: (steps.version.outputs.tag) && steps.release_publish.outputs.started == 'true' && steps.release_publish.outcome == 'success'
+        env:
+          RELEASE_GATE: ${{ steps.gate.outputs.controller }}/release-gate.sh
+          RELEASE_CHECKS_TOKEN: ${{ github.token }}
+          RELEASE_PUBLICATION_STARTED: "true"
+        run: |
+          publication_started=${RELEASE_PUBLICATION_STARTED:-false}
+          release_write() {
+            if GH_TOKEN="$RELEASE_CHECKS_TOKEN" sh "$RELEASE_GATE" ready; then
+              publication_started=true
+              echo "started=true" >> "$GITHUB_OUTPUT"
+              "$@"
+            else
+              status=$?
+              [ "$status" -ne 3 ] || [ "$publication_started" = true ] || exit 0
+              exit "$status"
+            fi
+          }
+          release_write npm exec --yes --package=@vscode/vsce@4.1.1 -- vsce publish --oidc --packagePath dist/*.vsix
 
   cancel:
     # A failed Checks run stops the build of the same commit.
@@ -175,6 +214,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.SHA }}
+          ref: ${{ github.workflow_sha }}
           sparse-checkout: .github/scripts
       - run: sh .github/scripts/release-gate.sh cancel
