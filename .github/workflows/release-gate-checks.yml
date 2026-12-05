@@ -24,12 +24,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-gate-${{ github.event.pull_request.number || github.ref }}
+  group: release-gate-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   regression:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || (vars.CHECKS_ON_BRANCHES == 'true' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
