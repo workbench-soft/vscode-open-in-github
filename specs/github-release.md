@@ -14,15 +14,25 @@ Each push to `main` whose Checks pass gets a GitHub release with the `.vsix` att
 ## How it works: modules, files, data
 
 - **Build** the `build` job of `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest` and hands it to publish through the Actions cache. Its last step asks `release-gate.sh checks` for the Checks result once.
-- **Publish** runs right after the build when Checks already passed. Otherwise the end of Checks starts Release on `workflow_run`, and `release-gate.sh build` finds the finished build. One publish runs at a time.
-- **Cancel** a failed Checks run starts `release-gate.sh cancel`, which stops the unfinished build of the commit.
+- **Publish** both a successful build and the end of Checks reach the publisher. It selects a completed build only while current Checks pass, without waiting for unfinished work. Every external write reads current Checks again. One publish runs at a time.
+- **Cancel** a failed Checks callback starts `release-gate.sh cancel`, which reads current Checks before each unfinished Release run. A healthy retry keeps running.
 
 ## Limits
 
-- **Marketplace** a person publishes there by hand, since it needs a token.
+- **Marketplace** the workflow publishes the same `.vsix` through OIDC Trusted Publishing after the GitHub release. A Marketplace failure leaves the GitHub release in place and remains a failed publication.
 - **Version** vsce takes semver only, so the `.vsix` reads `2026.1030.1`.
 
 ## Changes
+
+### 2026-12-05 Current Checks govern delayed callbacks and both publishing channels
+
+- **Problem** old callbacks could cancel healthy retries or publish while newer Checks were pending. A callback waiting for an unfinished producer could also end before any publisher had a chance to run.
+- **Controller** publisher and cancellation helpers come from `github.workflow_sha`; the source checkout, immutable cache identity and Checks queries retain the original source SHA. Failed API attempts never contribute output, and API exhaustion stays a failure.
+- **Scheduling** callbacks return immediately for unfinished builds. Every eligible successful producer schedules its own publisher, which either writes while current Checks pass or cleanly defers before any write. A completed clean deferral can be selected by the later callback.
+- **Cancelled jobs** recovery requires first-attempt producer and publisher metadata, one matching publisher, no assigned runner and no executed steps. Missing or ambiguous evidence, failed builds and publishers that started remain blocked.
+- **Channels** Marketplace publication requires a successful GitHub publication that actually started. It reads current Checks again immediately before `vsce publish`. A status change after the GitHub release remains a visible failure instead of a clean deferral. The existing OIDC policy, `.vsix`, cache and source-tag handling are preserved.
+- **Duplicates and recovery** the existing source-tag decision runs before cache retrieval. This preserves the workflow's GitHub completion contract; a tag alone does not verify Marketplace delivery. A failed Marketplace publisher remains blocked by the selector, and this change does not add automatic repair of an existing partial publication.
+- **Proof** the hosted regression workflow pins Node 24.22.2 and jq 1.8.2 and executes actual shell and Git fixtures on trusted PRs and main. Existing extension type, unit, bundle and real-host checks stay in place. `.vscodeignore` already excludes all regression files from the shipped extension.
 
 ### 2026-10-30 Ship each build as a GitHub release
 

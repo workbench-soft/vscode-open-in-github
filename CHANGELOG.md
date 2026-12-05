@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
+
 - **Browser recovery** a failed Open offers Try again and Copy link. If the clipboard is unavailable, a selectable link remains available for manual copying; only a confirmed write reports success.
 
 - **Faster checks** the unit test compilation checks source types once before the production bundle, removing two repeated compiler runs from CI while standalone packaging keeps its type check.
