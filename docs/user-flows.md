@@ -49,3 +49,9 @@ flowchart TD
   D -->|No| E[Not in a git repo, no git, or git's message]
   D -->|Yes| F[Link opens or copies]
 ```
+
+## The browser or clipboard is unavailable
+
+1. A failed browser handoff keeps the exact generated URL and offers **Try again** and **Copy link**.
+2. Retrying calls the browser only after the person chooses it. Dismissing stops the command.
+3. Copy shows success after VS Code confirms the write. If that fails, the person can select and copy the original URL from an input box, then press Escape.
