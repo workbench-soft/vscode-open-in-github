@@ -57,6 +57,8 @@ Put these in the workspace settings:
 }
 ```
 
+User names and passwords in HTTP or HTTPS remote URLs and mapping values stay out of opened and copied links.
+
 `openInGitHub.repositoryType` picks the host: `auto` (the default), `github`, `bitbucket`, `bitbucket-server` or `gitlab`.
 
 ## Develop

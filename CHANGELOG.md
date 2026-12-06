@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Private links** mapped web addresses no longer include user names or passwords in opened or copied links.
+
 - **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
 
 - **Browser recovery** a failed Open offers Try again and Copy link. If the clipboard is unavailable, a selectable link remains available for manual copying; only a confirmed write reports success.
