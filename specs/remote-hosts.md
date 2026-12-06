@@ -14,7 +14,7 @@ Each entry below names the files it changed.
 
 ## Limits
 
-None written down yet.
+User names and passwords in web remote URLs and mapped web addresses are removed before links are opened or copied.
 
 ## Changes
 
@@ -263,3 +263,10 @@ A mirror or a proxy needs its URL swapped for the real one. A right click is als
 #### Docs it updated
 
 - `README.md`
+
+### 2026-12-07 Keep credentials out of mapped links
+
+- **Why** a mapped web address can reintroduce credentials after the remote has been sanitized.
+- **Change** sanitize HTTP and HTTPS user information at the shared URL mapping boundary. Preserve ordinary mappings, including legacy `.git` keys and server context paths.
+- **Acceptance** file, blame and history links on every supported host omit user information. Use synthetic credentials in isolated tests.
+- **Docs** update `docs/features.md`, `README.md` and `CHANGELOG.md`.
