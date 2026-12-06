@@ -14,6 +14,17 @@ export function toWebUrl(remoteUrl: string): string | undefined {
  * `hg::https://user:token@host/repo` can show in a message or a link.
  */
 export function hideCredentials(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      if (!parsed.username && !parsed.password) return url;
+      parsed.username = "";
+      parsed.password = "";
+      return parsed.href.replace(/\/$/, "");
+    }
+  } catch {
+    // Non-web remote forms still use the fallback below.
+  }
   return url.replace(/(:\/\/)[^/\s]*@/g, "$1");
 }
 

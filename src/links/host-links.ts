@@ -1,3 +1,5 @@
+import { hideCredentials } from "./web-url";
+
 /** Lines are 1-based. `end` is left out or equal to `start` for one line. */
 export interface SelectedLines {
   start: number;
@@ -41,7 +43,7 @@ export function mapUrl(url: string, mapping: UrlMapping = {}): string {
   const key = [url, `${url}.git`].find((k) =>
     Object.prototype.hasOwnProperty.call(mapping, k)
   );
-  return key === undefined ? url : mapping[key];
+  return key === undefined ? url : hideCredentials(mapping[key]);
 }
 
 /**
