@@ -23,6 +23,31 @@ suite("pickHost", () => {
     );
   });
 
+  test("does not treat lookalike hosts as public hosting services", () => {
+    for (const host of [
+      "gitlab.com.example.org",
+      "notgitlab.com",
+      "bitbucket-org.example.org",
+      "bitbucket.org.example.org",
+    ]) {
+      assert.equal(pickHost("auto", `https://${host}/a/b`), githubLinks);
+    }
+  });
+
+  test("normalizes host case and ignores the port", () => {
+    assert.equal(
+      pickHost("auto", "https://BITBUCKET.ORG:8443/a/b"),
+      bitbucketLinks
+    );
+  });
+
+  test("allows an explicit type on a custom host", () => {
+    assert.equal(
+      pickHost("gitlab", "https://gitlab.com.example.org/a/b"),
+      gitlabLinks
+    );
+  });
+
   test("takes the named type over the remote", () => {
     assert.equal(
       pickHost("bitbucket-server", "https://git.corp/a/b"),

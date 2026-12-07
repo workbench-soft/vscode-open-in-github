@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Remote hosts** automatic detection no longer mistakes custom hosts containing `gitlab.com` or lookalike Bitbucket names for the public services.
+
 - **Paths** symlinks and deleted files inside folders whose names start with two dots now retain the correct repository path.
 
 - **Private links** mapped web addresses no longer include user names or passwords in opened or copied links.
