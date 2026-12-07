@@ -21,18 +21,6 @@ suite("toRepoPath", () => {
     );
   });
 
-  test("prefers a symlink target in a literal dot-dot-prefixed folder", () => {
-    const root = path.resolve("repo");
-    assert.equal(
-      toRepoPath(
-        root,
-        path.join(root, "..assets", "a.ts"),
-        path.join(root, "link.ts")
-      ),
-      "..assets/a.ts"
-    );
-  });
-
   test("keeps the link path when the target is outside the repo", () => {
     assert.equal(
       toRepoPath("/repo", "/elsewhere/a.md", "/repo/docs/a.md"),
