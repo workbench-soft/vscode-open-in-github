@@ -70,3 +70,10 @@ Files: `src/`, `l10n/`, `package.json`, `package-lock.json`, `assets/`, `.github
 - **Acceptance** a symlink target inside a folder such as `..assets` is preferred to the link path. A deleted path inside that folder climbs to an existing ancestor without leaving the workspace.
 - **Boundary** only the parent segment `..`, a relative path beginning with that segment and separator, or an absolute relative result (another Windows drive) is outside the repo.
 - **Tests** use a literal two-dot directory and retain the outside-workspace and cross-drive cases.
+
+### 2026-12-07 Escaped Bitbucket line anchors
+
+- **Acceptance** file and blame links escape the selected filename in both
+  the URL path and the line-range anchor, including spaces, #, ?, % and $.
+  The range separator stays unchanged and history remains anchor-free.
+- **Tests** both views cover the same reserved-character filename.

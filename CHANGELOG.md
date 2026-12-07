@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Bitbucket** file and blame links with special characters in their filenames keep the correct selected line anchor.
+
 - **Remote hosts** automatic detection no longer mistakes custom hosts containing `gitlab.com` or lookalike Bitbucket names for the public services.
 
 - **Paths** symlinks and deleted files inside folders whose names start with two dots now retain the correct repository path.
