@@ -22,7 +22,7 @@ Spec: [link-commands](../specs/link-commands.md).
 
 - **What** opens or copies the link of a file or a folder.
 - **Where** the Explorer right click menu.
-- **Limits** the link has no line anchor. A symlink target inside the repo is preferred, including folders whose names start with two dots.
+- **Limits** the link has no line anchor. GitHub and GitLab open folders in their tree view, including the repository root. A symlink target inside the repo is preferred, including folders whose names start with two dots.
 
 Spec: [open-in-remote-repo](../specs/open-in-remote-repo.md).
 

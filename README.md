@@ -27,7 +27,7 @@ Open the command palette (Ctrl+Shift+P, or ⌘+Shift+P on a Mac) in a file and p
 - **Remote Repo: Open History URL** opens the history page.
 - **Copy File URL, Copy Blame URL, Copy History URL** put the same links on the clipboard, each under the `Remote Repo:` prefix.
 
-A right click in the editor opens or copies the file URL. A right click on a file or folder in the Explorer does the same for that item.
+A right click in the editor opens or copies the file URL. A right click on a file or folder in the Explorer does the same for that item. GitHub and GitLab folder links open the tree view, including the repository root.
 
 VS Code asks before it opens a host outside its trusted domains, such as GitLab or a company server. Pick **Configure Trusted Domains** in that dialog to stop the question for that host.
 

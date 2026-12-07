@@ -30,7 +30,6 @@ export async function runLinkCommand(
   explorerUri?: Uri
 ) {
   const editor = window.activeTextEditor;
-  // An image or PDF preview has no text editor, only a tab.
   const uri =
     explorerUri ??
     editor?.document.uri ??
@@ -57,7 +56,6 @@ export async function runLinkCommand(
     const isFolder =
       explorerUri &&
       ((await workspace.fs.stat(uri)).type & FileType.Directory) !== 0;
-    // A deleted folder climbs to its workspace folder at most.
     const startDir = await existingFolder(
       isFolder ? openedPath : path.dirname(openedPath),
       workspace.getWorkspaceFolder(uri)?.uri.fsPath
@@ -92,8 +90,8 @@ export async function runLinkCommand(
       path: repoPath,
       mapping,
       lines,
+      directory: isFolder,
     });
-    // Awaited, so a failed open or copy shows in the catch below.
     return await deliver(url);
   } catch (err) {
     return window.showErrorMessage(errorText(err, l10n.t));

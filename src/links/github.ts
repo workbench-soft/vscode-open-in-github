@@ -7,6 +7,7 @@ const rendered =
 /** GitHub and GitHub Enterprise. */
 export const githubLinks: HostLinks = {
   file: (target) => {
+    if (target.directory) return pageLink("tree")(target);
     // A rendered page has no line numbers.
     const { path, lines } = target;
     const plain = lines?.start && rendered.test(path) ? "?plain=1" : "";
