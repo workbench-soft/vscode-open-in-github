@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Paths** symlinks and deleted files inside folders whose names start with two dots now retain the correct repository path.
+
 - **Private links** mapped web addresses no longer include user names or passwords in opened or copied links.
 
 - **Current release checks** delayed callbacks cannot cancel a healthy retry or publish while current Checks are pending; release writes and publication recovery now have shell regression coverage.
