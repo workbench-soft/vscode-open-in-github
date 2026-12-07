@@ -52,3 +52,8 @@ The fork needed a name of its own, and the picker asked too often.
 #### Docs it updated
 
 - `README.md`
+
+### 2026-12-07 Explorer folder links
+
+- **Contract** opening or copying a folder from Explorer uses the tree page on GitHub and GitLab, including the repository root. File links keep their blob page and selected lines. Bitbucket hosts keep their existing directory-capable views.
+- **Acceptance** a nested folder with spaces and a repository root produce tree URLs without line anchors. A file in that folder still produces a blob URL. Exercise both URL builders and the real Explorer copy command.
