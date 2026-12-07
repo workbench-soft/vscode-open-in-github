@@ -18,7 +18,10 @@ suite("production extension in VS Code", () => {
         "export const answer = 42;\n"
       );
       fs.mkdirSync(path.join(folder, "nested dir"));
-      fs.writeFileSync(path.join(folder, "nested dir", "child.ts"), "export {};");
+      fs.writeFileSync(
+        path.join(folder, "nested dir", "child.ts"),
+        "export {};"
+      );
       git("add", ".");
       git(
         "-c",
@@ -57,10 +60,7 @@ suite("production extension in VS Code", () => {
         await env.clipboard.readText(),
         "https://github.com/example/ux-fixture/blob/main/a%20b.ts"
       );
-      for (const [relative, suffix] of [
-        ["nested dir", "/nested%20dir"],
-        ["", ""],
-      ]) {
+      const assertFolder = async (relative: string, suffix: string) => {
         await commands.executeCommand(
           "openInGithub.copyInGitHubExplorer",
           Uri.file(path.join(folder, relative))
@@ -69,7 +69,9 @@ suite("production extension in VS Code", () => {
           await env.clipboard.readText(),
           `https://github.com/example/ux-fixture/tree/main${suffix}`
         );
-      }
+      };
+      await assertFolder("nested dir", "/nested%20dir");
+      await assertFolder("", "");
     } finally {
       fs.rmSync(folder, { recursive: true, force: true });
     }
