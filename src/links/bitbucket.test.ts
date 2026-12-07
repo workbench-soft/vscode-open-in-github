@@ -41,6 +41,14 @@ for (const view of ["file", "blame"] as const) {
       );
     });
 
+    test("escapes the basename in the selected line anchor", () => {
+      const path = "docs/a #?%$.md";
+      assert.equal(
+        link({ remote, branch: "master", path, lines: { start: 10, end: 20 } }),
+        `${remote}/${page}/master/docs/a%20%23%3F%25%24.md#a%20%23%3F%25%24.md-10:20`
+      );
+    });
+
     test("leaves out the anchor without lines", () => {
       assert.equal(link({ remote, branch: "master", path }), base);
     });

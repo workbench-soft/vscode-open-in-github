@@ -20,7 +20,7 @@ function linkTo(
   withLines: boolean
 ): string {
   const anchor = withLines
-    ? lineAnchor(lines, `#${posix.basename(path)}-`, ":")
+    ? lineAnchor(lines, `#${encodeURIComponent(posix.basename(path))}-`, ":")
     : "";
   const where = `${encodePath(branch)}/${encodePath(path)}`;
   return `${mapUrl(remote, mapping)}/${page}/${where}${anchor}`;
