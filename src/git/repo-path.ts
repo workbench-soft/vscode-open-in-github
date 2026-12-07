@@ -9,9 +9,7 @@ import * as path from "path";
  */
 export function toRepoPath(repoRoot: string, ...paths: string[]): string {
   const relatives = paths.map((p) => path.relative(repoRoot, p));
-  const inside = relatives.find(
-    (r) => !r.startsWith("..") && !path.isAbsolute(r)
-  );
+  const inside = relatives.find((r) => !isOutside(r));
   return (inside ?? relatives[relatives.length - 1]).split(path.sep).join("/");
 }
 
@@ -32,7 +30,7 @@ export async function existingFolder(
     );
   const above = (dir: string) => {
     const rest = top === undefined ? "" : path.relative(top, dir);
-    return rest.startsWith("..") || path.isAbsolute(rest);
+    return isOutside(rest);
   };
   for (let dir = openedPath; !above(dir); dir = path.dirname(dir)) {
     if (await isFolder(dir)) return dir;
@@ -62,4 +60,13 @@ export function realPathOf(
   fallback = openedPath
 ): Promise<string> {
   return fs.realpath(openedPath).catch(() => fallback);
+}
+
+/** A literal name beginning with two dots is not a parent directory. */
+function isOutside(relative: string): boolean {
+  return (
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  );
 }
