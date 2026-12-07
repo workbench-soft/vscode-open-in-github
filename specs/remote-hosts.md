@@ -270,3 +270,11 @@ A mirror or a proxy needs its URL swapped for the real one. A right click is als
 - **Change** sanitize HTTP and HTTPS user information at the shared URL mapping boundary. Preserve ordinary mappings, including legacy `.git` keys and server context paths.
 - **Acceptance** file, blame and history links on every supported host omit user information. Use synthetic credentials in isolated tests.
 - **Docs** update `docs/features.md`, `README.md` and `CHANGELOG.md`.
+
+### 2026-12-07 Exact automatic host detection
+
+- **Contract** on automatic detection only the exact host `gitlab.com` or
+  `bitbucket.org` selects that host's link format. Other hosts retain the
+  GitHub-compatible default, even when their names contain similar text.
+- **Acceptance** a named repository type still overrides automatic detection.
+  Regression tests cover lookalike hosts, canonical hosts and explicit types.
