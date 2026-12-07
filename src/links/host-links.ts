@@ -19,6 +19,7 @@ export interface LinkTarget {
   path: string;
   mapping?: UrlMapping;
   lines?: SelectedLines;
+  directory?: boolean;
 }
 
 export type HostLinks = Record<LinkView, (target: LinkTarget) => string>;
@@ -31,9 +32,9 @@ export type HostLinks = Record<LinkView, (target: LinkTarget) => string>;
 export const pageLink =
   (page: string, separator?: string) =>
   ({ remote, branch, path, mapping, lines }: LinkTarget): string =>
-    `${mapUrl(remote, mapping)}/${page}/${encodePath(branch)}/${encodePath(
-      path
-    )}${separator ? lineAnchor(lines, "#L", separator) : ""}`;
+    `${mapUrl(remote, mapping)}/${page}/${encodePath(branch)}${
+      path ? `/${encodePath(path)}` : ""
+    }${separator ? lineAnchor(lines, "#L", separator) : ""}`;
 
 /**
  * Swaps `url` through the mapping. A key that still ends in `.git` matches
