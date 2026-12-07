@@ -24,8 +24,8 @@ export function pickHost(
   if (named) return named;
   // Only the host counts, so a repo named `gitlab-com-sync` stays on GitHub.
   const host = hostOf(remote);
-  if (/bitbucket.org/.test(host)) return bitbucketLinks;
-  if (/gitlab.com/.test(host)) return gitlabLinks;
+  if (host === "bitbucket.org") return bitbucketLinks;
+  if (host === "gitlab.com") return gitlabLinks;
   return githubLinks;
 }
 
