@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Releases** a version whose tag exists without its GitHub release now gets the release and the Marketplace update on the next Release run. A tag counts as shipped only once its release exists.
+
 - **Explorer** GitHub and GitLab folder links open the directory tree rather than the file view.
 
 - **Bitbucket** file and blame links with special characters in their filenames keep the correct selected line anchor.

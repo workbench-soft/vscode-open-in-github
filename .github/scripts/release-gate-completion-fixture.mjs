@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runInNewContext } from "node:vm";
 import { fixture, job } from "./release-gate-fixture.mjs";
 
 export function completionSteps(workflow) {
@@ -34,21 +33,6 @@ export function completionSteps(workflow) {
   };
 }
 
-export function needsArtifacts(step, needed, run = "8", bundle = "false") {
-  const match = step.match(/^(?: {8})?if: (.+)\n((?: {10}.*\n)*)/m);
-  assert.ok(match);
-  const expression = match[1] === ">-" ? match[2].trim() : match[1];
-  return Boolean(
-    runInNewContext(expression, {
-      steps: {
-        gate: { outputs: { run } },
-        completion: { outputs: { needed } },
-      },
-      env: { BUNDLE: bundle },
-    })
-  );
-}
-
 export function completionContext(t, workflow) {
   const f = fixture(t, {
     checks: "success",
@@ -70,6 +54,12 @@ export function completionContext(t, workflow) {
   const origin = join(f.root, "origin.git");
   git("init", "--quiet", "--bare", origin);
   git("remote", "add", "origin", origin);
+  const scripts = join(f.root, ".github", "scripts");
+  mkdirSync(scripts, { recursive: true });
+  copyFileSync(
+    new URL("./release-shipped.sh", import.meta.url),
+    join(scripts, "release-shipped.sh")
+  );
   f.env.SHA = git("rev-parse", "HEAD");
   f.env.RELEASE_SHA = f.env.SHA;
   f.env.BUNDLE = "false";
@@ -84,11 +74,16 @@ export function completionContext(t, workflow) {
   return {
     ...f,
     git,
-    published() {
+    tagged() {
       const tag = `${prefix}v2099.1.1.1`;
       git("tag", tag);
       git("push", "--quiet", "origin", tag);
       git("tag", "--delete", tag);
+      return tag;
+    },
+    published() {
+      const tag = this.tagged();
+      writeFileSync(join(f.root, `release-${tag}`), '{"draft":false}');
     },
   };
 }

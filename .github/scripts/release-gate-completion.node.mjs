@@ -5,8 +5,8 @@ import { test } from "node:test";
 import {
   completionContext,
   completionSteps,
-  needsArtifacts,
 } from "./release-gate-completion-fixture.mjs";
+import { needsArtifacts } from "./release-gate-completion-needs.mjs";
 import { workflows } from "./release-gate-workflows.mjs";
 
 const gate = join(import.meta.dirname, "release-gate.sh").replaceAll("\\", "/");
@@ -40,6 +40,15 @@ for (const workflow of workflows) {
     );
     assert.ok(needsArtifacts(guarded.at(-1), "true"));
     assert.ok(guarded.every((step) => !needsArtifacts(step, "true", "")));
+  });
+  // A tag can outlive its release, so the tag alone must not mark the commit shipped.
+  await test(`${workflow.name} a tag without its release still needs publication`, (t) => {
+    const f = completionContext(t, workflow);
+    const tag = f.tagged();
+    const result = f.run("bash", ["-e", "-o", "pipefail", "-c", body]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.output, "needed=true\n");
+    assert.deepEqual(result.trace, [`shipped:${tag}`]);
   });
   if (workflow.publish.includes("actions/play-upload@")) {
     await test(`${workflow.name} an APK release cannot suppress a Play bundle`, (t) => {
