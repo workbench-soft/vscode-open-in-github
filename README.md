@@ -78,7 +78,9 @@ A clone made before 2026-11-14 may still hold `.git/hooks/pre-commit` from the o
 
 Press F5 in VS Code to start a window with the extension loaded. `docs/architecture.md` maps the code.
 
-Each push to main and each PR runs `mise run check` in `.github/workflows/checks.yml`, on `ubuntu-latest`. The test compilation checks all source types once, then the production bundle runs after lint and tests pass. `npm run package` still checks types when packaging on its own.
+The Checks workflow (`.github/workflows/checks.yml`) runs on `ubuntu-latest` for pushes to main and manual dispatches. Pull requests trigger the workflow too, but its checks job runs only when the repository variable `CHECKS_ON_BRANCHES` is `true`.
+
+The job runs `mise run check`. The test compilation checks all source types once, then the production bundle runs after lint and tests pass. CI also exercises that bundle in an isolated VS Code host under Xvfb (`xvfb-run -a mise x -- node ./out/src/test-host/run.js`). `npm run package` still checks types when packaging on its own.
 
 ## Release
 
