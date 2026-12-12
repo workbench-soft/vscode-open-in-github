@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Redact remote URL credentials from command error messages.
+
 - **Releases** a version whose tag exists without its GitHub release now gets the release and the Marketplace update on the next Release run. A tag counts as shipped only once its release exists.
 
 - **Explorer** GitHub and GitLab folder links open the directory tree rather than the file view.
