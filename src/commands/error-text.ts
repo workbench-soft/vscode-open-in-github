@@ -9,19 +9,17 @@ const diagnosticUrl =
 
 /** Redact URL user information without hiding the rest of a diagnostic. */
 function redactDiagnostic(text: string): string {
-  return text.replace(
-    diagnosticUrl,
-    (match: string, quote?: string, url?: string) =>
-      quote && url ? quote + hideCredentials(url) + quote : hideCredentials(match)
-  );
+  return text.replace(diagnosticUrl, (match, quote?: string, url?: string) => {
+    if (quote && url) return quote + hideCredentials(url) + quote;
+    return hideCredentials(match);
+  });
 }
 
 /** The text to show for a failed command, without remote credentials. */
 export function errorText(err: unknown, translate?: Translate): string {
   if (err instanceof KnownError) {
-    return redactDiagnostic(
-      translate ? translate(err.text, ...err.args) : err.message
-    );
+    const message = translate ? translate(err.text, ...err.args) : err.message;
+    return redactDiagnostic(message);
   }
   if (typeof err === "string") return redactDiagnostic(err);
   const { message, code } = (err ?? {}) as { message?: string; code?: string };
