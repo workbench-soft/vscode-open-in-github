@@ -15,15 +15,12 @@ suite("malformed web remotes", () => {
     });
   }
 
-  test("tries the expanded remote if the stored web URL is malformed", async () => {
-    const result = await readWebRemote(
-      async ([command]) => {
-        if (command === "config") return "https://";
-        return "git@github.com:a/b.git";
-      },
-      "/repo",
-      "origin"
-    );
+  test("expands a malformed stored web URL", async () => {
+    const git = async ([command]: string[]) => {
+      if (command === "config") return "https://";
+      return "git@github.com:a/b.git";
+    };
+    const result = await readWebRemote(git, "/repo", "origin");
     assert.deepEqual(result, {
       stored: "https://",
       web: "https://github.com/a/b",
@@ -31,7 +28,8 @@ suite("malformed web remotes", () => {
   });
 
   test("does not deliver a link when neither remote is valid", async () => {
-    const result = await readWebRemote(async () => "https://", "/repo", "origin");
+    const git = async () => "https://";
+    const result = await readWebRemote(git, "/repo", "origin");
     assert.equal(result.web, undefined);
   });
 });
