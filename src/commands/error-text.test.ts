@@ -35,4 +35,31 @@ suite("errorText", () => {
   test("falls back to the error code", () => {
     assert.equal(errorText({ code: "ENOENT" }), "ENOENT");
   });
+
+  test("redacts encoded credentials in a quoted Git error", () => {
+    assert.equal(
+      errorText("fatal: unable to access 'https://demo:sample%40pass@host.example/repo'"),
+      "fatal: unable to access 'https://host.example/repo'"
+    );
+  });
+
+  test("redacts multiple URLs but preserves an at sign in a path", () => {
+    assert.equal(
+      errorText(
+        new Error(
+          "https://demo:sample@host.example/repo https://other.example/team/@repo"
+        )
+      ),
+      "https://host.example/repo https://other.example/team/@repo"
+    );
+  });
+
+  test("redacts user information in translated diagnostics", () => {
+    const err = new KnownError("Remote {0}", [
+      "https://demo:sample@host.example/repo",
+    ]);
+    const translate = (text: string, ...args: string[]) =>
+      text.replace("{0}", args[0]);
+    assert.equal(errorText(err, translate), "Remote https://host.example/repo");
+  });
 });
