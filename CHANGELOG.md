@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Remote URLs** malformed web remotes fall back to the expanded Git remote or show the existing no-web-page error instead of generating an invalid link.
+
 - Redact remote URL credentials from command error messages.
 
 - **Releases** a version whose tag exists without its GitHub release now gets the release and the Marketplace update on the next Release run. A tag counts as shipped only once its release exists.
