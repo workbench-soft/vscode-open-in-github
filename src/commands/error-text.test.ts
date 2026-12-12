@@ -37,27 +37,26 @@ suite("errorText", () => {
   });
 
   test("redacts encoded credentials in a quoted Git error", () => {
+    const message =
+      "fatal: unable to access 'https://demo:sample%40pass@host.example/repo'";
     assert.equal(
-      errorText("fatal: unable to access 'https://demo:sample%40pass@host.example/repo'"),
+      errorText(message),
       "fatal: unable to access 'https://host.example/repo'"
     );
   });
 
   test("redacts multiple URLs but preserves an at sign in a path", () => {
+    const message =
+      "https://demo:sample@host.example/repo https://other.example/team/@repo";
     assert.equal(
-      errorText(
-        new Error(
-          "https://demo:sample@host.example/repo https://other.example/team/@repo"
-        )
-      ),
+      errorText(new Error(message)),
       "https://host.example/repo https://other.example/team/@repo"
     );
   });
 
   test("redacts user information in translated diagnostics", () => {
-    const err = new KnownError("Remote {0}", [
-      "https://demo:sample@host.example/repo",
-    ]);
+    const url = "https://demo:sample@host.example/repo";
+    const err = new KnownError("Remote {0}", [url]);
     const translate = (text: string, ...args: string[]) =>
       text.replace("{0}", args[0]);
     assert.equal(errorText(err, translate), "Remote https://host.example/repo");
