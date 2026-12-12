@@ -17,8 +17,10 @@ suite("malformed web remotes", () => {
 
   test("tries the expanded remote if the stored web URL is malformed", async () => {
     const result = await readWebRemote(
-      async ([command]) =>
-        command === "config" ? "https://" : "git@github.com:a/b.git",
+      async ([command]) => {
+        if (command === "config") return "https://";
+        return "git@github.com:a/b.git";
+      },
       "/repo",
       "origin"
     );
