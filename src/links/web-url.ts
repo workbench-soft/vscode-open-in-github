@@ -5,7 +5,7 @@
  */
 export function toWebUrl(remoteUrl: string): string | undefined {
   const url = toWebForm(remoteUrl.trim());
-  if (!url) return undefined;
+  if (!url || !isWebLink(url)) return undefined;
   return hideCredentials(stripGitSuffix(url)).replace(/\/$/, "");
 }
 
@@ -57,5 +57,10 @@ function toWebForm(url: string): string | undefined {
  * repo's settings could give `file:` or `vscode:`, which the OS would run.
  */
 export function isWebLink(url: string): boolean {
-  return /^https?:\/\//i.test(url);
+  if (!/^https?:\/\/[^/\\?#\s]/i.test(url)) return false;
+  try {
+    return Boolean(new URL(url).hostname);
+  } catch {
+    return false;
+  }
 }
