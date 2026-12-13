@@ -37,14 +37,17 @@ function toWebForm(url: string): string | undefined {
   if (/^https?:/.test(url)) return url;
   // `ssh://[user@]host[:port]/owner/repo.git`, also as `git+ssh://`
   const ssh = url.match(
-    /^(?:git\+)?ssh(?:\+git)?:\/\/(?:[^@/]*@)?([^:/]+)(?::\d+)?\/(.+)$/
+    /^(?:git\+)?ssh(?:\+git)?:\/\/(?:[^@/]*@)?(\[[0-9a-fA-F:.]+\]|[^:/]+)(?::\d+)?\/(.+)$/
   );
   if (ssh) return `https://${ssh[1]}/${ssh[2]}`;
   // `[user@]host:owner/repo.git`. The path after the colon may start with a
   // digit, as in `1Password/sdk`, so no port is read there. With no user, the
-  // host needs a dot, which leaves out a Windows drive and an alias like `gh:`.
-  const scp = url.match(/^(?:([^@/]+)@)?([^:/\\]+):(?!\/\/)\/?(.+)$/);
-  if (scp && (scp[1] || scp[2].includes("."))) {
+  // host needs a dot or a bracketed IPv6 address, which leaves out a
+  // Windows drive and an alias like `gh:`.
+  const scp = url.match(
+    /^(?:([^@/]+)@)?(\[[0-9a-fA-F:.]+\]|[^:/\\]+):(?!\/\/)\/?(.+)$/
+  );
+  if (scp && (scp[1] || scp[2].includes(".") || scp[2].startsWith("["))) {
     return `https://${scp[2]}/${scp[3]}`;
   }
   if (/^ftps?:/.test(url)) return url.replace(/^ftp/, "http");

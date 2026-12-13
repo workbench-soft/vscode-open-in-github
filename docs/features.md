@@ -37,6 +37,7 @@ Spec: [open-in-remote-repo](../specs/open-in-remote-repo.md).
 ## Hosts and mapped URLs
 
 - **What** GitHub and GitHub servers, GitLab, Bitbucket and Bitbucket Server. `openInGitHub.remoteURLMapping` swaps a remote URL for another.
+- **IPv6** SSH remotes with bracketed IPv6 hosts use the same address for HTTPS links.
 - **Where** `openInGitHub.repositoryType` picks the host. `auto` reads it from the remote URL.
 - **Limits** on `auto`, only the exact hosts `bitbucket.org` and `gitlab.com` select their own link formats. Other hosts, including lookalike subdomains, get GitHub links. Bitbucket Server reads the project and repo from the end of the remote, after `/scm` in an https clone URL.
 - **Privacy** HTTP and HTTPS user information stays out of opened and copied links, including mapped addresses.

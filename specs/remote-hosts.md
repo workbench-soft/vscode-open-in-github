@@ -278,3 +278,11 @@ A mirror or a proxy needs its URL swapped for the real one. A right click is als
   GitHub-compatible default, even when their names contain similar text.
 - **Acceptance** a named repository type still overrides automatic detection.
   Regression tests cover lookalike hosts, canonical hosts and explicit types.
+
+### 2026-12-13 Open links for IPv6 SSH remotes
+
+- Bracketed IPv6 hosts work in both SSH URL and SCP-style Git remotes.
+- The link keeps the IPv6 brackets and repository path. As with DNS hosts,
+  the SSH user and port are omitted from the HTTPS address.
+- Test both clone forms with a documentation-range IPv6 address and confirm
+  that an invalid address still produces no web link.

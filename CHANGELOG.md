@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Remote URLs** Open links for SSH Git remotes on bracketed IPv6 addresses.
+
 - **Architecture** separate repository and file location resolution from the VS Code command, with unit tests for deleted files, Explorer folders and workspace boundaries.
 
 - **Remote URLs** malformed web remotes fall back to the expanded Git remote or show the existing no-web-page error instead of generating an invalid link.
