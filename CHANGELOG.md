@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Windows paths** exercise cross-drive and literal two-dot folder boundaries on every CI host, while retaining the native Windows test.
+
 - **Remote URLs** Open links for SSH Git remotes on bracketed IPv6 addresses.
 
 - **Architecture** separate repository and file location resolution from the VS Code command, with unit tests for deleted files, Explorer folders and workspace boundaries.
