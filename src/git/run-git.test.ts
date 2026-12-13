@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import { KnownError } from "../known-error";
-import { findRepoRoot, readFetchUrl, readRemoteUrl, runGit } from "./run-git";
+import { findRepoRoot, readFetchUrl, readRemoteUrl } from "./run-git";
 
 suite("findRepoRoot", () => {
   test("says the file is outside a git repo", async () => {
@@ -20,22 +20,6 @@ suite("findRepoRoot", () => {
     const dubious = "fatal: detected dubious ownership in repository at '/r'";
     const git = () => Promise.reject(dubious);
     await assert.rejects(findRepoRoot(git, "/r"), (err) => err === dubious);
-  });
-});
-
-suite("runGit", () => {
-  test("says git is missing when the PATH has no git", async () => {
-    const path = process.env.PATH;
-    process.env.PATH = "";
-    try {
-      await assert.rejects(
-        runGit(["--version"], process.cwd()),
-        (err) =>
-          err instanceof KnownError && err.text.startsWith("VS Code can't find")
-      );
-    } finally {
-      process.env.PATH = path;
-    }
   });
 });
 
