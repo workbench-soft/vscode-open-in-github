@@ -6,7 +6,7 @@ import { resolveLinkLocation } from "./resolve-link-location";
 import { Git } from "./run-git";
 
 suite("resolveLinkLocation", () => {
-  test("finds the repo from the nearest existing parent of a deleted file", async () => {
+  test("finds the nearest existing parent of a deleted file", async () => {
     const root = await fs.realpath(__dirname);
     const git: Git = async (args, cwd) => {
       assert.deepStrictEqual(args, ["rev-parse", "--show-toplevel"]);
@@ -14,7 +14,8 @@ suite("resolveLinkLocation", () => {
       return root;
     };
     const opened = path.join(root, "deleted-folder", "file.ts");
-    assert.deepStrictEqual(await resolveLinkLocation(git, opened, false, root), {
+    const location = await resolveLinkLocation(git, opened, false, root);
+    assert.deepStrictEqual(location, {
       repoRoot: root,
       repoPath: "deleted-folder/file.ts",
     });
@@ -28,7 +29,8 @@ suite("resolveLinkLocation", () => {
       assert.equal(cwd, folder);
       return root;
     };
-    assert.deepStrictEqual(await resolveLinkLocation(git, folder, true, root), {
+    const location = await resolveLinkLocation(git, folder, true, root);
+    assert.deepStrictEqual(location, {
       repoRoot: root,
       repoPath: path.basename(folder),
     });

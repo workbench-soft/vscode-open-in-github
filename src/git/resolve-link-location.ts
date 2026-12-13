@@ -1,6 +1,11 @@
 import * as path from "path";
 import { KnownError } from "../known-error";
-import { existingFolder, linkPathOf, realPathOf, toRepoPath } from "./repo-path";
+import {
+  existingFolder,
+  linkPathOf,
+  realPathOf,
+  toRepoPath,
+} from "./repo-path";
 import { findRepoRoot, Git } from "./run-git";
 
 /** Resolves the repository and remote-relative path without a VS Code window. */
