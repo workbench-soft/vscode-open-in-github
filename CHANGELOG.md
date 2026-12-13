@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Architecture** separate the Git process adapter from repository queries and test process errors without changing the test runner's PATH.
+
 - **Windows paths** exercise cross-drive and literal two-dot folder boundaries on every CI host, while retaining the native Windows test.
 
 - **Remote URLs** Open links for SSH Git remotes on bracketed IPv6 addresses.

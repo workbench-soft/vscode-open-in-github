@@ -103,14 +103,17 @@ sequenceDiagram
 
 ### Git calls: `execFile` with a timeout
 
-- **Picked** `src/git/run-git.ts` runs git through `execFile`. git stops after
-  10 seconds.
+- **Picked** `src/git/git-runner.ts` runs git through `execFile`. git stops after
+  10 seconds. `run-git.ts` keeps the repository queries and re-exports the runner.
 - **Why** a shell let the `openInGitHub.defaultRemote` setting run shell
   commands. Offline, a partial clone waited 23 seconds.
 - **Trade-off** each git call starts a process.
+- **Verification** the typed process boundary tests success, missing git,
+  timeout and failure results without mutating the test process PATH. A native
+  smoke test exercises the real adapter.
 - **Rejected**
   - **`exec` through a shell** the setting could run commands.
-- **Cost to undo** low. One file.
+- **Cost to undo** low. The runner and repository queries are separate.
 
 ### Browser: `vscode.env.openExternal`
 
