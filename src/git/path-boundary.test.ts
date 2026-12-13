@@ -21,10 +21,10 @@ suite("lexical repository path selection", () => {
       toRepoPathWith(
         path.win32,
         "S:/repo",
-        "C:/target.ts",
-        "S:/other/link.ts"
+        "C:/outside/target.ts",
+        "S:/other-workspace/link.ts"
       ),
-      "../other/link.ts"
+      "../other-workspace/link.ts"
     );
   });
 
