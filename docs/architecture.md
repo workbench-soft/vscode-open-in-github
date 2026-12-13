@@ -53,6 +53,9 @@ sequenceDiagram
 
 1. **Target** the Explorer item, or the active editor and its selected lines.
 2. **Repo** `resolveLinkLocation` in `src/git/` finds the nearest existing folder within the workspace, resolves the repo root and the path inside it. It accepts the Git function as a dependency, so deleted files and Explorer folders can be tested without a VS Code window.
+   `path-boundary.ts` owns the lexical containment and candidate ordering;
+   `repo-path.ts` owns disk probing and symlink resolution and re-exports the
+   existing path helpers. Pure path tests use explicit POSIX and Windows styles.
 3. **Branch** `pickBranch` takes the first branch that holds the file on the remote: the setting, the remote HEAD, `main`, `master`. Otherwise the current branch, or the commit on a detached HEAD.
 4. **Link** `pickHost` reads `openInGitHub.repositoryType`, or the remote host on `auto`.
 5. **Hand off** `openInBrowser` or `copyToClipboard`. `delivery-recovery.ts` awaits the browser/clipboard result, then offers an explicit retry or the unchanged link for copying. Its typed ports run in unit tests without a VS Code window.
