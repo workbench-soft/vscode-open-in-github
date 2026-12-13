@@ -8,9 +8,20 @@ import * as path from "path";
  * or on another Windows drive.
  */
 export function toRepoPath(repoRoot: string, ...paths: string[]): string {
-  const relatives = paths.map((p) => path.relative(repoRoot, p));
-  const inside = relatives.find((r) => !isOutside(r));
-  return (inside ?? relatives[relatives.length - 1]).split(path.sep).join("/");
+  return toRepoPathWith(path, repoRoot, ...paths);
+}
+
+type PathStyle = Pick<typeof path, "relative" | "sep" | "isAbsolute">;
+
+/** Uses the same boundary selection for native and explicit path styles. */
+export function toRepoPathWith(
+  style: PathStyle,
+  repoRoot: string,
+  ...paths: string[]
+): string {
+  const relatives = paths.map((p) => style.relative(repoRoot, p));
+  const inside = relatives.find((r) => !isOutside(r, style));
+  return (inside ?? relatives[relatives.length - 1]).split(style.sep).join("/");
 }
 
 /**
@@ -63,10 +74,10 @@ export function realPathOf(
 }
 
 /** A literal name beginning with two dots is not a parent directory. */
-function isOutside(relative: string): boolean {
+function isOutside(relative: string, style: PathStyle = path): boolean {
   return (
     relative === ".." ||
-    relative.startsWith(`..${path.sep}`) ||
-    path.isAbsolute(relative)
+    relative.startsWith(`..${style.sep}`) ||
+    style.isAbsolute(relative)
   );
 }

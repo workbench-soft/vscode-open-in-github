@@ -77,3 +77,12 @@ Files: `src/`, `l10n/`, `package.json`, `package-lock.json`, `assets/`, `.github
   the URL path and the line-range anchor, including spaces, #, ?, % and $.
   The range separator stays unchanged and history remains anchor-free.
 - **Tests** both views cover the same reserved-character filename.
+
+### 2026-12-13 Windows path boundary coverage
+
+- **Acceptance** cross-drive targets keep the opened path and literal
+  two-dot-prefixed folders remain inside the repository under Windows path
+  semantics.
+- **Tests** exercise the production path selection with Node's explicit
+  Windows path API on every CI host; retain the native Windows test.
+  This does not replace a real Windows extension-host check.
