@@ -1,17 +1,10 @@
-import * as path from "path";
 import { FileType, l10n, Uri, window, workspace } from "vscode";
 import { pickBranch } from "../git/pick-branch";
-import { findRepoRoot, runGit } from "../git/run-git";
-import {
-  existingFolder,
-  linkPathOf,
-  realPathOf,
-  toRepoPath,
-} from "../git/repo-path";
+import { resolveLinkLocation } from "../git/resolve-link-location";
+import { runGit } from "../git/run-git";
 import { LinkView, SelectedLines, UrlMapping } from "../links/host-links";
 import { pickHost } from "../links/pick-host";
 import { hideCredentials } from "../links/web-url";
-import { KnownError } from "../known-error";
 import { errorText } from "./error-text";
 import { selectedLines } from "./selected-lines";
 import { tabUri } from "./tab-uri";
@@ -52,24 +45,14 @@ export async function runLinkCommand(
   const repositoryType = config.get<string>("repositoryType");
 
   try {
-    const openedPath = uri.fsPath;
     const isFolder =
       explorerUri &&
       ((await workspace.fs.stat(uri)).type & FileType.Directory) !== 0;
-    const startDir = await existingFolder(
-      isFolder ? openedPath : path.dirname(openedPath),
+    const { repoRoot, repoPath } = await resolveLinkLocation(
+      runGit,
+      uri.fsPath,
+      Boolean(isFolder),
       workspace.getWorkspaceFolder(uri)?.uri.fsPath
-    );
-    if (!startDir) {
-      throw new KnownError("This file or folder isn't in a git repo.");
-    }
-    const repoRoot = await findRepoRoot(runGit, startDir);
-    const linkPath = await linkPathOf(openedPath);
-    const repoPath = toRepoPath(
-      repoRoot,
-      await realPathOf(openedPath, linkPath),
-      linkPath,
-      openedPath
     );
     const [{ stored, web: remote }, branch] = await Promise.all([
       readWebRemote(runGit, repoRoot, remoteName),
