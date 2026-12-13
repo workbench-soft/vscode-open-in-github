@@ -1,4 +1,4 @@
-import { execFile, type ExecFileException } from "child_process";
+import { execFile } from "child_process";
 import { KnownError } from "../known-error";
 
 /** Runs git with `args` in `cwd` and resolves with the trimmed output. */
@@ -6,8 +6,12 @@ export type Git = (args: string[], cwd: string) => Promise<string>;
 
 const timeoutMs = 10_000;
 
+type GitProcessError = Error & {
+  code?: string | number | null;
+  killed?: boolean;
+};
 type GitCompletion = (
-  error: ExecFileException | null,
+  error: GitProcessError | null,
   stdout: string,
   stderr: string
 ) => void;
