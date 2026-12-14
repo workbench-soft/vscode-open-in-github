@@ -14,7 +14,7 @@ Each entry below names the files it changed.
 
 ## Limits
 
-None written down yet.
+When Git config reports a missing remote URL (exit code 1 without a diagnostic), the command names the default remote setting. A Git timeout, missing executable or other config error retains its original error message.
 
 ## Changes
 

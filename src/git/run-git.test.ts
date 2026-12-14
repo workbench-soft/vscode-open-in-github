@@ -1,5 +1,6 @@
 import * as assert from "assert";
 import { KnownError } from "../known-error";
+import { createGitRunner } from "./git-runner";
 import { findRepoRoot, readFetchUrl, readRemoteUrl } from "./run-git";
 
 suite("findRepoRoot", () => {
@@ -48,10 +49,43 @@ suite("readRemoteUrl", () => {
   });
 
   test("names the setting when the remote is missing", async () => {
-    const git = () => Promise.reject(new Error("exit 1"));
+    const error = Object.assign(new Error("exit 1"), { code: 1 });
+    const git = createGitRunner((_args, _cwd, done) => done(error, "", ""));
     await assert.rejects(
       readRemoteUrl(git, "/repo", "upstream"),
       (err: Error) => err.message.startsWith('No remote "upstream"')
+    );
+  });
+
+  test("preserves the Git timeout and missing executable messages", async () => {
+    const cases = [
+      {
+        error: Object.assign(new Error("timeout"), { killed: true }),
+        text: "git {0} took more than {1} seconds.",
+      },
+      {
+        error: Object.assign(new Error("missing"), { code: "ENOENT" }),
+        text: "VS Code can't find git. Install git, or add it to the PATH.",
+      },
+    ];
+    for (const { error, text } of cases) {
+      const git = createGitRunner((_args, _cwd, done) => done(error, "", ""));
+      await assert.rejects(
+        readRemoteUrl(git, "/repo", "origin"),
+        (err) => err instanceof KnownError && err.text === text
+      );
+    }
+  });
+
+  test("preserves config diagnostics even with exit code 1", async () => {
+    const error = Object.assign(new Error("exit 1"), { code: 1 });
+    const diagnostic = "fatal: unable to read config file";
+    const git = createGitRunner((_args, _cwd, done) =>
+      done(error, "", diagnostic)
+    );
+    await assert.rejects(
+      readRemoteUrl(git, "/repo", "origin"),
+      (err) => err === diagnostic
     );
   });
 });
