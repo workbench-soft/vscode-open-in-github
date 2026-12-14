@@ -34,6 +34,14 @@ jobs:
           cache: true
       - uses: workbench-soft/ci/actions/source-lines@f9099ca23631366717759efdaf7780a598995dfb # Reviewed shared guard
       - run: mise x -- npm ci
-      - run: mise run check
+      - id: check
+        run: mise run check
+      - name: Report exact translation formatter diff
+        if: failure() && steps.check.outcome == 'failure'
+        run: |
+          file=src/translations.test.ts
+          trap 'git restore --source=HEAD --worktree -- "$file"' EXIT
+          mise x -- oxfmt "$file"
+          git --no-pager diff --no-ext-diff -- "$file"
       # Exercise the production bundle inside a real, isolated VS Code host.
       - run: xvfb-run -a mise x -- node ./out/src/test-host/run.js
