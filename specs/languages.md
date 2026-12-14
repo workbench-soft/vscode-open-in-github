@@ -16,6 +16,9 @@ Japanese, Korean or Norwegian. Any other display language gets English.
   `src/known-error.ts` with the English text as the key, since they don't
   import `vscode`. `errorText` in `src/commands/` translates it.
   `src/translations.test.ts` reads both `l10n.t()` and `new KnownError()`.
+- **Coverage** the translation tests require both files for all eight
+  non-English locales, reject blank or non-string values, and ensure numbered
+  message placeholders are preserved even when reordered in translation.
 - **Codes** VS Code calls Simplified Chinese `zh-cn`.
 
 ## Limits
