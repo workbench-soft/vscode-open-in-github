@@ -38,12 +38,12 @@ const messages = unique(
   sources().flatMap((file) =>
     [
       ...read(file).matchAll(
-        /(?:l10n\.t|new KnownError)\(\s*(["'])((?:\\.|(?!\1).)*)\1/g
+        /(?:l10n\.t|new KnownError)\(\s*(["'])((?:\\.|(?!\1).)*)\1/g,
       ),
     ].map(([, quote, text]) =>
-      quote === '"' ? JSON.parse(`"${text}"`) : text.replace(/\\'/g, "'")
-    )
-  )
+      quote === '"' ? JSON.parse(`"${text}"`) : text.replace(/\\'/g, "'"),
+    ),
+  ),
 );
 
 suite("translations", () => {
@@ -51,23 +51,23 @@ suite("translations", () => {
   test("all eight non-English locales have manifest and message bundles", () => {
     assert.deepEqual(
       readdirSync(root).filter((name) => /^package\.nls\..+\.json$/.test(name)).sort(),
-      locales.map((locale) => `package.nls.${locale}.json`)
+      locales.map((locale) => `package.nls.${locale}.json`),
     );
     assert.deepEqual(
       readdirSync(join(root, "l10n")).sort(),
-      locales.map((locale) => `bundle.l10n.${locale}.json`)
+      locales.map((locale) => `bundle.l10n.${locale}.json`),
     );
   });
   test("package.nls.json names each %key% of package.json", () => {
     assert.deepEqual(
-      unique(read("package.json").match(/(?<="%)\w+(?=%")/g) ?? []),
-      english
+      unique(read("package.json").match(/(?<="%")\w+(?=%")/g) ?? []),
+      english,
     );
     checkValues("package.nls.json");
   });
 
   for (const file of readdirSync(root).filter((name) =>
-    /^package\.nls\..+\.json$/.test(name)
+    /^package\.nls\..+\.json$/.test(name),
   )) {
     test(`${file} names each command and setting`, () => {
       assert.deepEqual(keysOf(file), english);
