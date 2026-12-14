@@ -27,13 +27,17 @@ export function findRepoRoot(git: Git, dir: string): Promise<string> {
 export function readRemoteUrl(git: Git, repoRoot: string, remote: string) {
   return git(["config", "--get-all", `remote.${remote}.url`], repoRoot).then(
     (urls) => urls.split(/\r?\n/)[0],
-    () =>
-      Promise.reject(
-        new KnownError(
-          'No remote "{0}" in this repo. Set openInGitHub.defaultRemote to a name from git remote.',
-          [remote]
-        )
-      )
+    (err: unknown) => {
+      // Git config exits with code 1 and no diagnostic when the key is absent.
+      // Preserve timeouts, missing executables and actual Git diagnostics.
+      if (!(err instanceof Error && "code" in err && err.code === 1)) {
+        throw err;
+      }
+      throw new KnownError(
+        'No remote "{0}" in this repo. Set openInGitHub.defaultRemote to a name from git remote.',
+        [remote]
+      );
+    }
   );
 }
 
