@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Translations** guard all nine supported languages against missing locale files, blank translations and lost message placeholders in CI.
+
 - **Remote errors** keep Git timeouts, missing executable messages and config diagnostics instead of reporting every failed remote lookup as a missing remote.
 
 - **Architecture** separate lexical repository path selection from filesystem probing and test the shared boundary rule for POSIX and Windows paths.
