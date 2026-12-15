@@ -41,7 +41,7 @@ jobs:
         run: |
           file=src/translations.test.ts
           trap 'git restore --source=HEAD --worktree -- "$file"' EXIT
-          mise x -- oxfmt "$file"
+          mise x -- npm run format -- "$file"
           git --no-pager diff --no-ext-diff -- "$file"
       # Exercise the production bundle inside a real, isolated VS Code host.
       - run: xvfb-run -a mise x -- node ./out/src/test-host/run.js
