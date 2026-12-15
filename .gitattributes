@@ -1,2 +1,4 @@
+# Match .editorconfig and the formatter on every checkout.
+* text=auto eol=lf
 *.sh text eol=lf
 .githooks/* text eol=lf
