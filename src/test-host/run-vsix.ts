@@ -1,5 +1,6 @@
 import { runTests, runVSCodeCommand } from "@vscode/test-electron";
 import * as path from "path";
+import { downloadHostExecutable } from "./host-executable";
 import { withHostProfile } from "./test-profile";
 import { expectedVsix, installedPath } from "./vsix";
 
@@ -35,6 +36,7 @@ async function main(): Promise<void> {
     );
     const installed = installedPath(directory, artifact);
     await runTests({
+      vscodeExecutablePath: await downloadHostExecutable(),
       extensionDevelopmentPath: cliPath(installed),
       extensionTestsPath: cliPath(path.resolve(__dirname, "./vsix-suite")),
       launchArgs: args,
