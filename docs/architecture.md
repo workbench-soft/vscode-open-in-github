@@ -173,6 +173,16 @@ sequenceDiagram
   text. `errorText` in `src/commands/` passes it to `l10n.t()`.
 - **Cost to undo** low. The catalogs and the `l10n.t()` calls.
 
+### E2E: real extension host
+
+`mise run e2e` runs the existing check task and production bundle, then
+loads the extension in VS Code with a disposable profile and extensions
+directory. The test uses a temporary local Git repository and verifies
+the actual Explorer, editor file, blame and history commands through the
+native clipboard. Linux uses Xvfb; the suite does not open a browser or
+contact the fixture remote. Native Windows and remote hosts still need
+separate acceptance evidence.
+
 ### Releases: a `.vsix` on GitHub and the Marketplace
 
 - **Picked** each green push to `main` gets a GitHub release with the
