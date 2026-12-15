@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Tests** run the installed VSIX suite on isolated Windows and macOS hosts in addition to Linux, keeping each platform's result visible.
+
 - **Release tests** install the actual versioned VSIX into an isolated VS Code profile and verify that its packaged commands pass before caching it for publication.
 
 - **Repository paths** Open and Copy report an error instead of generating a link when every candidate is outside the repository.

@@ -181,8 +181,9 @@ profile and extensions directory. The test asserts the loaded extension path
 and version before exercising a temporary local Git repository and verifies
 the actual Explorer, editor file, blame and history commands through the
 native clipboard. Linux uses Xvfb; the suite does not open a browser or
-contact the fixture remote. Native Windows and remote hosts still need
-separate acceptance evidence.
+contact the fixture remote. The separate Native extension hosts workflow
+runs the same E2E task on hosted Windows and macOS independently. Normal
+installed startup and remote hosts still need separate acceptance evidence.
 
 ### Releases: a `.vsix` on GitHub and the Marketplace
 

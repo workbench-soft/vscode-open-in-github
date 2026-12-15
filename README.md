@@ -83,6 +83,8 @@ The Checks workflow (`.github/workflows/checks.yml`) runs on `ubuntu-latest` for
 
 The job runs `mise run e2e`. It preserves the existing check task, then packages and installs the exact versioned VSIX in a disposable VS Code profile. The host verifies the loaded package path and version before running the existing Explorer and editor command suite. Linux uses Xvfb. Install the packages first with `mise x -- npm ci`; Linux needs Xvfb and the VS Code runtime libraries. On other platforms use a test desktop, since the host checks write the native clipboard. Run `mise run test:vsix` after packaging to test only that artifact, or `mise x -- npm test` for the original source-host tests.
 
+The separate **Native extension hosts** workflow runs the same `mise run e2e` suite on hosted Windows and macOS. Both jobs run independently on main and manual dispatches; PR jobs use the same `CHECKS_ON_BRANCHES` opt-in. This adds platform verification without changing the Linux publication gate.
+
 ## Release
 
 Each push to main whose Checks pass gets a [GitHub release](https://github.com/workbench-soft/vscode-open-in-github/releases) with the `.vsix` attached.
