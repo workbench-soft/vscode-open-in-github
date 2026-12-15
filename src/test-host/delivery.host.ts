@@ -3,10 +3,10 @@ import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { commands, env, extensions, Uri } from "vscode";
+import { commands, env, extensions, Selection, Uri, window } from "vscode";
 
 suite("production extension in VS Code", () => {
-  test("activates its commands and copies the exact Explorer link", async function () {
+  test("copies Explorer and editor links through the real commands", async function () {
     this.timeout(15000);
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "remote-link-smoke-"));
     const git = (...args: string[]) =>
@@ -15,7 +15,7 @@ suite("production extension in VS Code", () => {
       git("init", "-b", "main");
       fs.writeFileSync(
         path.join(folder, "a b.ts"),
-        "export const answer = 42;\n"
+        "export const answer = 42;\nexport const next = 43;\n"
       );
       fs.mkdirSync(path.join(folder, "nested dir"));
       fs.writeFileSync(
@@ -72,6 +72,26 @@ suite("production extension in VS Code", () => {
       };
       await assertFolder("nested dir", "/nested%20dir");
       await assertFolder("", "");
+      const editor = await window.showTextDocument(
+        Uri.file(path.join(folder, "a b.ts"))
+      );
+      try {
+        editor.selection = new Selection(0, 0, 2, 0);
+        const expected = [
+          ["File", "blob/main/a%20b.ts#L1-L2"],
+          ["Blame", "blame/main/a%20b.ts#L1-L2"],
+          ["History", "commits/main/a%20b.ts"],
+        ];
+        for (const [view, suffix] of expected) {
+          await commands.executeCommand("openInGithub.copyInGitHub" + view);
+          assert.equal(
+            await env.clipboard.readText(),
+            "https://github.com/example/ux-fixture/" + suffix
+          );
+        }
+      } finally {
+        await commands.executeCommand("workbench.action.closeActiveEditor");
+      }
     } finally {
       fs.rmSync(folder, { recursive: true, force: true });
     }
