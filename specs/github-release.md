@@ -4,7 +4,7 @@
 
 - Build a versioned VSIX beside main Checks; exercise the actual installed package in a disposable VS Code test window before caching it.
 - Publish that same artifact to GitHub and the Marketplace only while current Checks pass.
-- The release gate preserves retry, cancellation and publication ordering. Normal startup and other host platforms remain separate acceptance boundaries.
+- The release gate preserves retry, cancellation and publication ordering. A separate main workflow runs the same packaged-host suite on Windows and macOS; both results are recorded independently. Normal startup and remote extension hosts remain separate acceptance boundaries.
 
 ## What it does for the person
 
@@ -29,6 +29,13 @@ Each push to `main` whose Checks pass gets a GitHub release with the `.vsix` att
 - **Version** vsce takes semver only, so the `.vsix` reads `2026.1030.1`.
 
 ## Changes
+
+### 2026-12-16 Native packaged extension hosts (E2E-VSIX-NATIVE-01)
+
+- **Plan** [Workspace fleet spec](https://github.com/workbench-soft/workspace/blob/8153511442996ffe1496828b82c6f2d5ad788042/specs/e2e-tests.md), published in #766. The verified Linux packaged-host slice remains unchanged; baseline `2b580bdf500e03314c297e7c6dc623d395cff47a` lacks Windows and macOS hosted runs.
+- **Implementation** `.github/workflows/native-hosts.yml` runs `mise run e2e` on independent Windows and macOS GitHub-hosted runners, with the existing pinned setup, 20-minute job limit, read-only permissions and no persisted checkout credentials. PR jobs remain opt-in; newer pushes cancel stale runs.
+- **Acceptance** both jobs must execute the common lint, unit, build and actual VSIX host journey, including installed-path/version and native clipboard assertions. The existing Linux Checks and release gate remain unchanged. No new publication prerequisite or product behavior.
+- **Evidence** local YAML parsing and structural assertions passed; the 37-line workflow blob matches the tested bytes. Pinned Oxfmt 0.78.0 and Markdownlint 0.24.1 were attempted but unavailable offline. No JS/TS changes. Actual native jobs, ordinary installed startup and remote hosts remain unverified.
 
 ### 2026-12-16 Installed VSIX acceptance (E2E-VSIX-01)
 
