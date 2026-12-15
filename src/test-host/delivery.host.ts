@@ -1,14 +1,15 @@
 import * as assert from "assert";
 import { execFileSync } from "child_process";
 import * as fs from "fs";
-import * as os from "os";
 import * as path from "path";
 import { commands, env, extensions, Selection, Uri, window } from "vscode";
+import { createHostFixture } from "./test-profile";
 
 suite("production extension in VS Code", () => {
   test("copies Explorer and editor links through the real commands", async function () {
     this.timeout(15000);
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "remote-link-smoke-"));
+    const fixture = createHostFixture(process.env.REMOTE_LINK_TEST_ROOT);
+    const folder = fixture.folder;
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: folder, stdio: "pipe" });
     try {
@@ -93,7 +94,7 @@ suite("production extension in VS Code", () => {
         await commands.executeCommand("workbench.action.closeActiveEditor");
       }
     } finally {
-      fs.rmSync(folder, { recursive: true, force: true });
+      await fixture.cleanup();
     }
   });
 });

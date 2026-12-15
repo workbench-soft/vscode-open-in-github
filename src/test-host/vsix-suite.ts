@@ -5,7 +5,7 @@ import { run as runSuite } from "./suite";
 
 // Fail closed before running the normal host suite if the source checkout or
 // a stale install was loaded instead of the exact VSIX installed by the CLI.
-export async function run(): Promise<void> {
+function assertInstalled(): string {
   const expected = process.env.REMOTE_LINK_VSIX_PATH;
   const version = process.env.REMOTE_LINK_VSIX_VERSION;
   assert.ok(expected && version, "Expected installed package identity");
@@ -21,6 +21,11 @@ export async function run(): Promise<void> {
     (extension.packageJSON as { version: unknown }).version,
     version
   );
-  console.log(`Verified installed VSIX version ${version}`);
+  return version;
+}
+
+export async function run(): Promise<void> {
+  console.log(`Verified installed VSIX version ${assertInstalled()}`);
   await runSuite();
+  assertInstalled();
 }
