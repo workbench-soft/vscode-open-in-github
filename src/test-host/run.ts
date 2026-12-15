@@ -1,12 +1,10 @@
 import { runTests } from "@vscode/test-electron";
-import * as fs from "fs";
-import * as os from "os";
 import * as path from "path";
+import { withHostProfile } from "./test-profile";
 
 // Downloads VS Code and runs the production extension in a disposable profile.
 async function main(): Promise<void> {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "remote-link-host-"));
-  try {
+  await withHostProfile(async (profile) => {
     await runTests({
       extensionDevelopmentPath: path.resolve(__dirname, "../../../"),
       extensionTestsPath: path.resolve(__dirname, "./suite"),
@@ -16,10 +14,9 @@ async function main(): Promise<void> {
         "--extensions-dir",
         path.join(profile, "extensions"),
       ],
+      extensionTestsEnv: { REMOTE_LINK_TEST_ROOT: profile },
     });
-  } finally {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-  }
+  });
 }
 
 main().catch((err) => {

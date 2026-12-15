@@ -1,7 +1,6 @@
 import { runTests, runVSCodeCommand } from "@vscode/test-electron";
-import * as fs from "fs";
-import * as os from "os";
 import * as path from "path";
+import { withHostProfile } from "./test-profile";
 import { expectedVsix, installedPath } from "./vsix";
 
 // test-electron launches Windows CLI and host commands through cmd.exe.
@@ -16,8 +15,6 @@ function cliPath(value: string): string {
 async function main(): Promise<void> {
   const root = path.resolve(__dirname, "../../../");
   const artifact = expectedVsix(root);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "remote-link-vsix-"));
-  const directory = path.join(profile, "extensions");
   // Do not let an enclosing session or portable install redirect the CLI.
   const isolatedEnv = {
     ELECTRON_RUN_AS_NODE: undefined,
@@ -25,7 +22,8 @@ async function main(): Promise<void> {
     VSCODE_PORTABLE: undefined,
     VSCODE_EXTENSIONS: undefined,
   };
-  try {
+  await withHostProfile(async (profile) => {
+    const directory = path.join(profile, "extensions");
     const args = [
       `--user-data-dir=${cliPath(path.join(profile, "user-data"))}`,
       `--extensions-dir=${cliPath(directory)}`,
@@ -42,13 +40,12 @@ async function main(): Promise<void> {
       launchArgs: args,
       extensionTestsEnv: {
         ...isolatedEnv,
+        REMOTE_LINK_TEST_ROOT: profile,
         REMOTE_LINK_VSIX_PATH: installed,
         REMOTE_LINK_VSIX_VERSION: artifact.version,
       },
     });
-  } finally {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-  }
+  });
 }
 
 main().catch((err) => {
