@@ -72,7 +72,7 @@ User names and passwords in HTTP or HTTPS remote URLs and mapping values stay ou
 | Lint before each push             | `git config core.hooksPath .githooks` |
 | Lint, typecheck, tests and bundle | `mise run check`                      |
 | Bundle into `out/extension.js`    | `mise x -- npm run compile`           |
-| Tests inside a VS Code window     | `mise x -- npm test`                  |
+| Tests inside a VS Code window     | `mise run e2e`                        |
 | Package into `dist/` as a `.vsix` | `mise run build`                      |
 
 A clone made before 2026-11-14 may still hold `.git/hooks/pre-commit` from the old `pre-commit` package, which now blocks each commit. Delete that file, or set `core.hooksPath` as above.
@@ -81,7 +81,7 @@ Press F5 in VS Code to start a window with the extension loaded. `docs/architect
 
 The Checks workflow (`.github/workflows/checks.yml`) runs on `ubuntu-latest` for pushes to main and manual dispatches. Pull requests trigger the workflow too, but its checks job runs only when the repository variable `CHECKS_ON_BRANCHES` is `true`.
 
-The job runs `mise run check`. The test compilation checks all source types once, then the production bundle runs after lint and tests pass. CI also exercises that bundle in an isolated VS Code host under Xvfb (`xvfb-run -a mise x -- node ./out/src/test-host/run.js`). `npm run package` still checks types when packaging on its own.
+The job runs `mise run e2e`. It runs `mise run check` first, compiling and testing all source types and bundling the production extension once. It then exercises the actual VS Code commands in a disposable profile, under Xvfb on Linux. Install the packages first with `mise x -- npm ci`; Linux needs Xvfb and the VS Code runtime libraries. On other platforms use a test desktop, since the host checks write the native clipboard. `npm run package` still checks types when packaging on its own.
 
 ## Release
 
