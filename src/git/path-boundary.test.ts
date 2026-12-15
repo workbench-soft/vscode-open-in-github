@@ -5,37 +5,30 @@ import { isOutside, toRepoPathWith } from "./path-boundary";
 
 suite("lexical repository path selection", () => {
   test("prefers the first in-repository path", () => {
-    assert.equal(
-      toRepoPathWith(
-        path.posix,
-        "/repo",
-        "/outside/a.ts",
-        "/repo/target.ts",
-        "/repo/link.ts"
-      ),
-      "target.ts"
+    const result = toRepoPathWith(
+      path.posix,
+      "/repo",
+      "/outside/a.ts",
+      "/repo/target.ts",
+      "/repo/link.ts"
     );
+    assert.equal(result, "target.ts");
   });
 
   test("rejects all-outside Windows candidates", () => {
-    assert.throws(
-      () =>
-        toRepoPathWith(
-          path.win32,
-          "S:/repo",
-          "C:/outside/target.ts",
-          "S:/other-workspace/link.ts"
-        ),
-      KnownError
-    );
+    const root = "S:/repo";
+    const target = "C:/outside/target.ts";
+    const link = "S:/other-workspace/link.ts";
+    const select = () => toRepoPathWith(path.win32, root, target, link);
+    assert.throws(select, KnownError);
   });
 
   test("rejects all-outside POSIX candidates", () => {
-    assert.throws(
-      () =>
-        toRepoPathWith(path.posix, "/repo", "/other/a.ts", "/repo-sibling/b.ts"),
-      KnownError
-    );
+    const root = "/repo";
+    const target = "/other/a.ts";
+    const link = "/repo-sibling/b.ts";
+    const select = () => toRepoPathWith(path.posix, root, target, link);
+    assert.throws(select, KnownError);
   });
 
   test("rejects an empty candidate list", () => {
@@ -44,10 +37,9 @@ suite("lexical repository path selection", () => {
 
   test("accepts the repository root and literal two-dot paths", () => {
     assert.equal(toRepoPathWith(path.posix, "/repo", "/repo"), "");
-    assert.equal(
-      toRepoPathWith(path.win32, "S:/repo", "S:/repo/..assets/a.ts"),
-      "..assets/a.ts"
-    );
+    const root = "S:/repo";
+    const result = toRepoPathWith(path.win32, root, "S:/repo/..assets/a.ts");
+    assert.equal(result, "..assets/a.ts");
   });
 
   test("shares one boundary rule across path styles", () => {
