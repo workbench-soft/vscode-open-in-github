@@ -24,6 +24,13 @@ description = "Lint, typecheck and test, then bundle the production extension"
 depends = ["lint", "test"]
 run = "node ./build.js --production"
 
+[tasks.e2e]
+description = "Check and exercise the production extension in a real VS Code host"
+run = [
+  { task = "check" },
+  '{% if os() == "linux" %}xvfb-run -a {% endif %}node ./out/src/test-host/run.js',
+]
+
 [tasks.build]
 description = "Package the extension into dist/ as a .vsix"
 # vsce writes a file named dist when the folder is missing.
