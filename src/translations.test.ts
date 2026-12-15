@@ -66,7 +66,7 @@ suite("translations", () => {
   });
   test("package.nls.json names each %key% of package.json", () => {
     assert.deepEqual(
-      unique(read("package.json").match(/(?<="%")\w+(?=%")/g) ?? []),
+      unique(read("package.json").match(/(?<="%)\w+(?=%")/g) ?? []),
       english
     );
     checkValues("package.nls.json");
