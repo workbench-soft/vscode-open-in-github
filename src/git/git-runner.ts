@@ -17,6 +17,20 @@ type GitCompletion = (
 ) => void;
 type GitProcess = (args: string[], cwd: string, done: GitCompletion) => void;
 
+/** A repository path is data, not whitespace-padded command output. */
+function commandOutput(args: string[], stdout: string): string {
+  if (
+    args.length === 2 &&
+    args[0] === "rev-parse" &&
+    args[1] === "--show-toplevel"
+  ) {
+    const newline =
+      process.platform === "win32" && stdout.endsWith("\r\n") ? "\r\n" : "\n";
+    return stdout.endsWith(newline) ? stdout.slice(0, -newline.length) : stdout;
+  }
+  return stdout.trim();
+}
+
 /** Maps process results without depending on the machine's git installation. */
 export function createGitRunner(start: GitProcess): Git {
   return (args, cwd) =>
@@ -38,7 +52,7 @@ export function createGitRunner(start: GitProcess): Git {
         } else if (error) {
           reject(stderr.trim() || error);
         } else {
-          resolve(stdout.trim());
+          resolve(commandOutput(args, stdout));
         }
       });
     });

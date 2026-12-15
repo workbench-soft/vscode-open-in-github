@@ -14,6 +14,8 @@ Each entry below names the files it changed.
 
 ## Limits
 
+The repository root reported by Git retains path whitespace, including a trailing space on filesystems that allow it. Only the output line terminator is removed.
+
 When Git config reports a missing remote URL (exit code 1 without a diagnostic), the command names the default remote setting. A Git timeout, missing executable or other config error retains its original error message.
 
 ## Changes
