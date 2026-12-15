@@ -49,7 +49,8 @@ export function installedPath(directory: string, expected: Identity): string {
       if (
         !entry.isDirectory() ||
         !fs.existsSync(path.join(candidate, "package.json"))
-      ) return [];
+      )
+        return [];
       const actual = readIdentity(candidate);
       return actual.name === expected.name &&
         actual.publisher === expected.publisher &&
