@@ -81,13 +81,13 @@ Press F5 in VS Code to start a window with the extension loaded. `docs/architect
 
 The Checks workflow (`.github/workflows/checks.yml`) runs on `ubuntu-latest` for pushes to main and manual dispatches. Pull requests trigger the workflow too, but its checks job runs only when the repository variable `CHECKS_ON_BRANCHES` is `true`.
 
-The job runs `mise run e2e`. It runs `mise run check` first, compiling and testing all source types and bundling the production extension once. It then exercises the actual VS Code commands in a disposable profile, under Xvfb on Linux. Install the packages first with `mise x -- npm ci`; Linux needs Xvfb and the VS Code runtime libraries. On other platforms use a test desktop, since the host checks write the native clipboard. `npm run package` still checks types when packaging on its own.
+The job runs `mise run e2e`. It preserves the existing check task, then packages and installs the exact versioned VSIX in a disposable VS Code profile. The host verifies the loaded package path and version before running the existing Explorer and editor command suite. Linux uses Xvfb. Install the packages first with `mise x -- npm ci`; Linux needs Xvfb and the VS Code runtime libraries. On other platforms use a test desktop, since the host checks write the native clipboard. Run `mise run test:vsix` after packaging to test only that artifact, or `mise x -- npm test` for the original source-host tests.
 
 ## Release
 
 Each push to main whose Checks pass gets a [GitHub release](https://github.com/workbench-soft/vscode-open-in-github/releases) with the `.vsix` attached.
 
-- **Build** `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest` beside Checks, on the same push.
+- **Build** `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest` beside Checks, on the same push. The exact release-version VSIX must pass the installed-host test before it enters the publication cache.
 - **Gate** a failed Checks run cancels the build. Once Checks pass, the release publishes. `.github/scripts/release-gate.sh` ties the two runs together.
 
 - **Tag** the date in Sydney and the release of the day, such as `v2026.10.30.1`.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Release tests** install the actual versioned VSIX into an isolated VS Code profile and verify that its packaged commands pass before caching it for publication.
+
 - **Repository paths** Open and Copy report an error instead of generating a link when every candidate is outside the repository.
 
 - **Repository paths** Open and Copy retain trailing whitespace in a repository root instead of looking for a different directory.

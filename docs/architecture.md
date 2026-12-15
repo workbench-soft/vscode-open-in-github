@@ -176,8 +176,9 @@ sequenceDiagram
 ### E2E: real extension host
 
 `mise run e2e` runs the existing check task and production bundle, then
-loads the extension in VS Code with a disposable profile and extensions
-directory. The test uses a temporary local Git repository and verifies
+packages and installs the exact versioned VSIX in VS Code with a disposable
+profile and extensions directory. The test asserts the loaded extension path
+and version before exercising a temporary local Git repository and verifies
 the actual Explorer, editor file, blame and history commands through the
 native clipboard. Linux uses Xvfb; the suite does not open a browser or
 contact the fixture remote. Native Windows and remote hosts still need
@@ -186,7 +187,8 @@ separate acceptance evidence.
 ### Releases: a `.vsix` on GitHub and the Marketplace
 
 - **Picked** each green push to `main` gets a GitHub release with the
-  `.vsix`, built on `ubuntu-latest` beside Checks. `release-gate.sh`
+  `.vsix`, built on `ubuntu-latest` beside Checks. The same packaged-host
+  acceptance runs before the Release cache is saved. `release-gate.sh`
   publishes the build once Checks pass, and a failed Checks run cancels it.
   The same job then publishes the `.vsix` to the Marketplace with
   `vsce publish --oidc`, through the Trusted Publishing policy of the

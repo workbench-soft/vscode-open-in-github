@@ -25,10 +25,14 @@ depends = ["lint", "test"]
 run = "node ./build.js --production"
 
 [tasks.e2e]
-description = "Check and exercise the production extension in a real VS Code host"
+description = "Check, package and exercise the installed VSIX in a real VS Code host"
+run = [{ task = "check" }, { task = "build" }, { task = "test:vsix" }]
+
+[tasks."test:vsix"]
+description = "Install and exercise the exact versioned VSIX in a disposable profile"
 run = [
-  { task = "check" },
-  '{% if os() == "linux" %}xvfb-run -a {% endif %}node ./out/src/test-host/run.js',
+  "npm run compile-tests",
+  '{% if os() == "linux" %}xvfb-run -a {% endif %}node ./out/src/test-host/run-vsix.js',
 ]
 
 [tasks.build]
