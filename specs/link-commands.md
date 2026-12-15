@@ -143,3 +143,17 @@ Many links end up pasted in a chat, so a browser tab gets in the way.
 #### Docs it updated
 
 - `README.md`
+
+### 2026-12-15 Extension-host E2E
+
+`mise run e2e` runs the existing lint, unit and production bundle checks,
+then starts the real VS Code extension host. Use a fresh test profile and
+extension directory. On Linux use an isolated Xvfb display. Exercise all
+existing Explorer copy assertions and the editor commands for file, blame
+and history on a disposable local Git repository. A selection ending at
+column zero on the third line must link only to lines one and two; history
+must not have an anchor. Check the actual VS Code clipboard. No remote
+fetch, browser opening, personal repository or production account is needed.
+Desktop runs use a test desktop because the native clipboard is shared.
+Main Checks runs the same task; VSIX packaging and Marketplace release gates
+stay unchanged. Native Windows and remote extension hosts remain unverified.

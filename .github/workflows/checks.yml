@@ -1,6 +1,6 @@
 name: Checks
 
-# Runs lint, the type check, the unit tests and the production build on each
+# Runs lint, unit tests, production build and real extension-host E2E on each
 # push to main and each PR. Release publishes once a push to main passes.
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
       - uses: workbench-soft/ci/actions/source-lines@f9099ca23631366717759efdaf7780a598995dfb # Reviewed shared guard
       - run: mise x -- npm ci
       - id: check
-        run: mise run check
+        run: mise run e2e
       - name: Report exact translation formatter diff
         if: failure() && steps.check.outcome == 'failure'
         run: |
@@ -43,5 +43,3 @@ jobs:
           trap 'git restore --source=HEAD --worktree -- "$file"' EXIT
           mise x -- npm run format -- "$file"
           git --no-pager diff --no-ext-diff -- "$file"
-      # Exercise the production bundle inside a real, isolated VS Code host.
-      - run: xvfb-run -a mise x -- node ./out/src/test-host/run.js

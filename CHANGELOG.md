@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Tests** run the production extension in a disposable VS Code host through `mise run e2e`, checking Explorer and editor file, blame and history links.
+
 - **Translations** guard all nine supported languages against missing locale files, blank translations and lost message placeholders in CI.
 
 - **Remote errors** keep Git timeouts, missing executable messages and config diagnostics instead of reporting every failed remote lookup as a missing remote.
