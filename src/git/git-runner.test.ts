@@ -13,6 +13,22 @@ suite("git process boundary", () => {
     assert.equal(await git(args, "/repo"), "remote URL");
   });
 
+  test("keeps trailing whitespace in the repository root", async () => {
+    const root = "/repo with space ";
+    const git = createGitRunner((_args, _cwd, done) => {
+      done(null, root + "\n", "");
+    });
+    assert.equal(await git(["rev-parse", "--show-toplevel"], "/repo"), root);
+  });
+
+  test("removes just the output terminator from a root ending in a newline", async () => {
+    const root = "/repo\n";
+    const git = createGitRunner((_args, _cwd, done) => {
+      done(null, root + "\n", "");
+    });
+    assert.equal(await git(["rev-parse", "--show-toplevel"], "/repo"), root);
+  });
+
   test("says git is missing without changing the process PATH", async () => {
     const error = Object.assign(new Error("missing"), { code: "ENOENT" });
     const git = createGitRunner((_args, _cwd, done) => done(error, "", ""));
