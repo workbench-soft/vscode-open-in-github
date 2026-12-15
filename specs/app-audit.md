@@ -1,5 +1,19 @@
 # Audit fixes: safer links, more remotes, a browser that opens in remote windows
 
+## One-pager
+
+- **Problem** Remote links must represent repository files and handle remotes,
+  path edge cases and failures consistently. An all-outside candidate list
+  currently yields an invalid fallback path.
+- **Fix** Keep the existing link and error contracts; reject a path that is
+  outside the repository instead of constructing its link.
+- **How** Use the shared lexical boundary selector and existing localized
+  error, with cross-platform regression coverage.
+- **Risks** A real Windows extension-host check remains separate from
+  portable path tests.
+- **Next** AUDIT-PATH-01: verify Checks and extension publication, then
+  reconcile the register.
+
 ## What it does for the person
 
 None written down yet.
@@ -86,3 +100,21 @@ Files: `src/`, `l10n/`, `package.json`, `package-lock.json`, `assets/`, `.github
 - **Tests** exercise the production path selection with Node's explicit
   Windows path API on every CI host; retain the native Windows test.
   This does not replace a real Windows extension-host check.
+
+### 2026-12-16 Repository path containment
+
+The path selector currently falls back to its final candidate when every candidate
+is outside the repository. A test explicitly preserves that fallback. This
+can produce a link containing a parent path instead of a repository file.
+
+The fix retains the first in-repository candidate, including the root and
+literal two-dot names. If no candidate is inside, it reports the existing
+localized outside-repository error instead of building a link. No new UI
+or dependency is needed.
+
+- [ ] AUDIT-PATH-01: Reject all-outside and empty candidate lists, retain
+  valid fallback and root behavior. Acceptance: POSIX and Windows path tests
+  cover the new error and existing in-repository cases.
+  Evidence: selector and regression tests in PR #64. Acceptance checks not yet run.
+  State: implemented, verification pending. Next: merge, verify Checks and
+  the published extension; reconcile the workspace specification register.
