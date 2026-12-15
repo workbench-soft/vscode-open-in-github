@@ -115,6 +115,9 @@ or dependency is needed.
 - [ ] AUDIT-PATH-01: Reject all-outside and empty candidate lists, retain
   valid fallback and root behavior. Acceptance: POSIX and Windows path tests
   cover the new error and existing in-repository cases.
-  Evidence: selector and regression tests in PR #64. Acceptance checks not yet run.
-  State: implemented, verification pending. Next: merge, verify Checks and
-  the published extension; reconcile the workspace specification register.
+  Evidence: selector and regression tests merged in PR #64 (`f9e3cf2`).
+  Main Checks run 49564677698 failed on formatting of the regression tests;
+  Release run 49564677737 succeeded, publication not yet verified.
+  State: implemented, verification pending. The follow-up test-layout repair
+  preserves every assertion. Next: verify repaired main Checks and extension
+  publication; reconcile the workspace specification register.
