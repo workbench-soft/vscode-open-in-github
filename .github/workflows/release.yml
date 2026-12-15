@@ -69,7 +69,7 @@ jobs:
           IFS=. read -r year month day n <<< "${TAG#v}"
           mise x -- npm ci
           mise x -- npm pkg set "version=$year.$((10#$month$day)).$n"
-          mise run build
+          mise run --jobs 1 build ::: test:vsix
       - name: Keep the tag with the files
         run: echo "${{ steps.version.outputs.tag }}" > release-tag
       # The publish job may run on another runner, so the files and the tag travel through the cache.

@@ -1,5 +1,11 @@
 # Ship each build as a GitHub release
 
+## One-pager
+
+- Build a versioned VSIX beside main Checks; exercise the actual installed package in a disposable VS Code test window before caching it.
+- Publish that same artifact to GitHub and the Marketplace only while current Checks pass.
+- The release gate preserves retry, cancellation and publication ordering. Normal startup and other host platforms remain separate acceptance boundaries.
+
 ## What it does for the person
 
 Each push to `main` whose Checks pass gets a GitHub release with the `.vsix` attached, so a person installs a build without packaging it.
@@ -13,7 +19,7 @@ Each push to `main` whose Checks pass gets a GitHub release with the `.vsix` att
 
 ## How it works: modules, files, data
 
-- **Build** the `build` job of `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest` and hands it to publish through the Actions cache. Its last step asks `release-gate.sh checks` for the Checks result once.
+- **Build** the `build` job of `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest`, installs and exercises that exact version with `mise run test:vsix`, then hands it to publish through the Actions cache. Its last step asks `release-gate.sh checks` for the Checks result once.
 - **Publish** both a successful build and the end of Checks reach the publisher. It selects a completed build only while current Checks pass, without waiting for unfinished work. Every external write reads current Checks again. One publish runs at a time.
 - **Cancel** a failed Checks callback starts `release-gate.sh cancel`, which reads current Checks before each unfinished Release run. A healthy retry keeps running.
 
@@ -23,6 +29,14 @@ Each push to `main` whose Checks pass gets a GitHub release with the `.vsix` att
 - **Version** vsce takes semver only, so the `.vsix` reads `2026.1030.1`.
 
 ## Changes
+
+### 2026-12-16 Installed VSIX acceptance (E2E-VSIX-01)
+
+- **Plan** [Workspace fleet spec](https://github.com/workbench-soft/workspace/blob/ecb22ccb8e7403a90d0fcbad6b9f24e5f0aab2c3/specs/e2e-tests.md), published in #755 before implementation; source baseline `5f5d38f0098c8009f5d98b55c7dbaf32dfe9fc62`.
+- **Implementation** `src/test-host/vsix.ts` selects the exact current version and rejects missing, empty or ambiguous package installs. `run-vsix.ts` installs the local artifact through the existing test-electron CLI in a new profile, then `vsix-suite.ts` asserts the loaded path and version before the original command tests. Failure or success removes the profile.
+- **Gates** common E2E retains lint, types, unit tests and the production bundle, then packages and exercises the VSIX. The release build uses the same test before caching its versioned payload. Source-host `npm test`, OIDC and publication rules stay unchanged.
+- **Evidence** two local filesystem fixture tests and three stubbed launcher cases passed (successful routing, install failure and wrong loaded path, with profile cleanup). Isolated TypeScript 5.8.3 strict compilation passed against reviewed API declarations, not the pinned full dependency graph. All four new file blobs match the locally tested bytes; each has fewer than 100 lines. Pinned format, lint, Mocha, actual VS Code, main and release execution remain unverified. No public feature change.
+- **Limits** the installed files run in a development test window; normal installed startup, Windows, macOS, remote hosts and actual publication remain open. Windows command-shell expansion characters in test paths are rejected rather than allowing profile redirection.
 
 ### 2026-12-05 Current Checks govern delayed callbacks and both publishing channels
 
