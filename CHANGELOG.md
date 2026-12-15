@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Repository paths** Open and Copy report an error instead of generating a link when every candidate is outside the repository.
+
 - **Repository paths** Open and Copy retain trailing whitespace in a repository root instead of looking for a different directory.
 
 - **Tests** run the production extension in a disposable VS Code host through `mise run e2e`, checking Explorer and editor file, blame and history links.

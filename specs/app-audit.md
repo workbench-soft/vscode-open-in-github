@@ -11,7 +11,7 @@
   error, with cross-platform regression coverage.
 - **Risks** A real Windows extension-host check remains separate from
   portable path tests.
-- **Next** AUDIT-PATH-01: implement and verify the containment fix.
+- **Next** AUDIT-PATH-01: verify Checks and extension publication, then reconcile the register.
 
 
 ## What it does for the person
@@ -114,6 +114,6 @@ or dependency is needed.
 
 - [ ] AUDIT-PATH-01: Reject all-outside and empty candidate lists, retain
   valid fallback and root behavior. Acceptance: POSIX and Windows path tests
-  cover the new error and existing in-repository cases. Evidence: pending.
-  Next: implement the selector and regression tests, merge, verify Checks
-  and the published extension; reconcile the workspace specification register.
+  cover the new error and existing in-repository cases. Evidence: selector and regression tests in PR #64. Acceptance checks not yet run.
+  State: implemented, verification pending. Next: merge, verify Checks and
+  the published extension; reconcile the workspace specification register.
