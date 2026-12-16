@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish the verified build after assembly. Checks reports diagnostics independently. See [REL02](https://github.com/workbench-soft/workspace/blob/main/specs/release-check-independence.md).
+
 - **Tests** run the installed VSIX suite on isolated Windows and macOS hosts in addition to Linux, keeping each platform's result visible.
 
 - **Release tests** install the actual versioned VSIX into an isolated VS Code profile and verify that its packaged commands pass before caching it for publication.

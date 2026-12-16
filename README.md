@@ -87,10 +87,10 @@ The separate **Native extension hosts** workflow runs the same `mise run e2e` su
 
 ## Release
 
-Each push to main whose Checks pass gets a [GitHub release](https://github.com/workbench-soft/vscode-open-in-github/releases) with the `.vsix` attached.
+Each eligible push to main gets a [GitHub release](https://github.com/workbench-soft/vscode-open-in-github/releases) with the `.vsix` attached.
 
 - **Build** `.github/workflows/release.yml` packages the `.vsix` on `ubuntu-latest` beside Checks, on the same push. The exact release-version VSIX must pass the installed-host test before it enters the publication cache.
-- **Gate** a failed Checks run cancels the build. Once Checks pass, the release publishes. `.github/scripts/release-gate.sh` ties the two runs together.
+- **Publish** the built VSIX goes to GitHub and the Marketplace. Checks runs separately.
 
 - **Tag** the date in Sydney and the release of the day, such as `v2026.10.30.1`.
 - **Extension version** vsce takes semver only, so that `.vsix` reads `2026.1030.1`. The version in git stays as it is.
