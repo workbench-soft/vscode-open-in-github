@@ -11,8 +11,7 @@
   error, with cross-platform regression coverage.
 - **Risks** A real Windows extension-host check remains separate from
   portable path tests.
-- **Next** AUDIT-PATH-01: verify Checks and extension publication, then
-  reconcile the register.
+- **State** AUDIT-PATH-01 is done and released in v2026.12.17.1.
 
 ## What it does for the person
 
@@ -112,12 +111,13 @@ literal two-dot names. If no candidate is inside, it reports the existing
 localized outside-repository error instead of building a link. No new UI
 or dependency is needed.
 
-- [ ] AUDIT-PATH-01: Reject all-outside and empty candidate lists, retain
+- [x] AUDIT-PATH-01: Reject all-outside and empty candidate lists, retain
       valid fallback and root behavior. Acceptance: POSIX and Windows path tests
       cover the new error and existing in-repository cases.
       Evidence: selector and regression tests merged in PR #64 (`f9e3cf2`).
-      Main Checks run 49564677698 failed on formatting of the regression tests;
-      Release run 49564677737 succeeded, publication not yet verified.
-      State: implemented, verification pending. The follow-up test-layout repair
-      preserves every assertion. Next: verify repaired main Checks and extension
-      publication; reconcile the workspace specification register.
+      [PR #65](https://github.com/workbench-soft/vscode-open-in-github/pull/65) repaired
+      the formatting of the tests. At `34fa4f6` both path tests passed in
+      [Checks](https://github.com/workbench-soft/vscode-open-in-github/actions/runs/49821495936),
+      and [Release](https://github.com/workbench-soft/vscode-open-in-github/actions/runs/49821495736)
+      published [v2026.12.17.1](https://github.com/workbench-soft/vscode-open-in-github/releases/tag/v2026.12.17.1)
+      on GitHub and in the Marketplace. State: done.
